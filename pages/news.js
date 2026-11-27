@@ -55,7 +55,7 @@ export default function News({ news: sortedNews }) {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {/* HEADER */}
             <SectionReveal>

@@ -57,11 +57,10 @@ function CopyEmailRow({ icon, label, value }) {
         type="button"
         onClick={handleCopy}
         aria-label={copied ? `${value} copied` : `Copy ${value} to clipboard`}
-        className={`flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 border transition-all min-h-[36px] flex-shrink-0 ${
-          copied
-            ? 'border-emerald-500/50 text-emerald-400'
-            : 'border-parchment-400/25 text-parchment-300 hover:border-gold-500/40 hover:text-gold-400'
-        }`}
+        className={`flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 border transition-all min-h-[36px] flex-shrink-0 ${copied
+          ? 'border-emerald-500/50 text-emerald-400'
+          : 'border-parchment-400/25 text-parchment-300 hover:border-gold-500/40 hover:text-gold-400'
+          }`}
       >
         {copied
           ? <><Check size={12} aria-hidden="true" /> Copied!</>
@@ -73,11 +72,11 @@ function CopyEmailRow({ icon, label, value }) {
 }
 
 const socialLinks = [
-  { label: 'Google Scholar', sub: 'Academic publications',  icon: <BookOpen  size={20} />, href: profile.scholar,  color: 'text-blue-400'      },
-  { label: 'GitHub',         sub: '@aliakarma',             icon: <Github    size={20} />, href: profile.github,   color: 'text-parchment-200' },
-  { label: 'LinkedIn',       sub: 'Professional network',   icon: <Linkedin  size={20} />, href: profile.linkedin, color: 'text-blue-400'      },
+  { label: 'Google Scholar', sub: 'Academic publications', icon: <BookOpen size={20} />, href: profile.scholar, color: 'text-blue-400' },
+  { label: 'GitHub', sub: '@aliakarma', icon: <Github size={20} />, href: profile.github, color: 'text-parchment-200' },
+  { label: 'LinkedIn', sub: 'Professional network', icon: <Linkedin size={20} />, href: profile.linkedin, color: 'text-blue-400' },
   ...(profile.orcid ? [
-    { label: 'ORCID',        sub: profile.orcid.split('/').pop(), icon: <Link2 size={20} />, href: profile.orcid, color: 'text-emerald-400' },
+    { label: 'ORCID', sub: profile.orcid.split('/').pop(), icon: <Link2 size={20} />, href: profile.orcid, color: 'text-emerald-400' },
   ] : []),
 ]
 
@@ -147,7 +146,7 @@ export default function Contact() {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
             {/* HEADER */}
             <SectionReveal>
@@ -326,11 +325,10 @@ export default function Contact() {
                           type="submit"
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.99 }}
-                          className={`flex-1 py-4 font-mono text-xs tracking-widest uppercase font-bold transition-all flex items-center justify-center gap-2 min-h-[52px] shadow-lg ${
-                            sent
-                              ? 'bg-emerald-600 text-white shadow-emerald-500/20'
-                              : 'bg-gold-500 text-noir-900 hover:bg-gold-400 shadow-gold-500/20'
-                          }`}
+                          className={`flex-1 py-4 font-mono text-xs tracking-widest uppercase font-bold transition-all flex items-center justify-center gap-2 min-h-[52px] shadow-lg ${sent
+                            ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                            : 'bg-gold-500 text-noir-900 hover:bg-gold-400 shadow-gold-500/20'
+                            }`}
                         >
                           {sent ? (
                             <><Check size={16} aria-hidden="true" /> Opening your email app…</>
@@ -342,11 +340,10 @@ export default function Contact() {
                         <button
                           type="button"
                           onClick={handleCopyMessage}
-                          className={`px-5 py-4 border font-mono text-xs tracking-widest uppercase transition-all flex items-center justify-center gap-2 min-h-[52px] ${
-                            copiedMsg
-                              ? 'border-emerald-500/60 text-emerald-400 bg-emerald-900/20'
-                              : 'border-gold-500/40 text-gold-400 hover:bg-gold-500/10'
-                          }`}
+                          className={`px-5 py-4 border font-mono text-xs tracking-widest uppercase transition-all flex items-center justify-center gap-2 min-h-[52px] ${copiedMsg
+                            ? 'border-emerald-500/60 text-emerald-400 bg-emerald-900/20'
+                            : 'border-gold-500/40 text-gold-400 hover:bg-gold-500/10'
+                            }`}
                         >
                           {copiedMsg
                             ? <><Check size={14} aria-hidden="true" /> Message Copied</>
@@ -358,8 +355,8 @@ export default function Contact() {
                       <p className="font-mono text-xs text-parchment-300/80 text-center" aria-live="polite">
                         {sent
                           ? <>If no mail app opened, use <strong>Copy Draft</strong> or email{' '}
-                              <a href={`mailto:${profile.email}`} className="text-gold-400 underline">{profile.email}</a>.
-                            </>
+                            <a href={`mailto:${profile.email}`} className="text-gold-400 underline">{profile.email}</a>.
+                          </>
                           : 'Opens in your email app (or copy draft for webmail) · response time: 24–48 hours.'}
                       </p>
                     </form>

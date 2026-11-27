@@ -13,7 +13,7 @@ export default function ExploreNext({ current = '/', counts, heading = 'Keep exp
   const pages = PAGES.filter(p => p.href !== '/' && norm(p.href) !== norm(current))
 
   return (
-    <section aria-labelledby="explore-heading" className={`relative z-10 max-w-6xl mx-auto px-4 sm:px-6 ${className}`}>
+    <section aria-labelledby="explore-heading" className={`relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 ${className}`}>
       <div className="flex items-center gap-4 mb-6">
         <div className="w-8 h-px bg-gold-500/60" aria-hidden="true" />
         <h2 id="explore-heading" className="font-mono text-xs text-gold-400 tracking-widest uppercase">{heading}</h2>
@@ -33,7 +33,7 @@ export default function ExploreNext({ current = '/', counts, heading = 'Keep exp
                   <span className="font-mono text-xs text-gold-400 whitespace-nowrap">{count} {p.unit}</span>
                 )}
               </span>
-              <span className="font-body text-xs text-parchment-400 mt-1 leading-relaxed flex-1">{p.blurb}</span>
+              <span className="font-body text-sm text-parchment-300 mt-1.5 leading-relaxed flex-1">{p.blurb}</span>
               <span className="font-mono text-xs text-gold-400/80 mt-3 inline-flex items-center gap-1 group-hover:underline">
                 Open <ArrowRight size={11} aria-hidden="true" />
               </span>

@@ -36,6 +36,23 @@ export const profile = {
 
 I work on this from three directions. Verification and validation: turning high-level requirements into machine-checkable specifications and linking them to the tests that run, as in VNVSpec. Secure AI: measuring how agentic and federated systems leak data or can be manipulated, and testing defenses against those attacks. Accountable autonomy: building human-authorization gates, tamper-evident audit trails, and constrained policies into the agent's control loop rather than adding them afterwards.`,
 
+  researchVisionLead: "Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed.",
+
+  researchPillars: [
+    {
+      title: "Verification & Validation",
+      text: "Turning high-level requirements into machine-checkable specifications and linking them to the tests that run, as in VNVSpec.",
+    },
+    {
+      title: "Secure AI",
+      text: "Measuring how agentic and federated systems leak data or can be manipulated, and testing defenses against those attacks.",
+    },
+    {
+      title: "Accountable Autonomy",
+      text: "Building human-authorization gates, tamper-evident audit trails, and constrained policies into the agent's control loop rather than adding them afterwards.",
+    },
+  ],
+
   // `label` is the full name; `short` is used where space is tight.
   researchInterests: [
     { label: "Agentic AI & Multi-Agent Systems",                        short: "Agentic AI" },
