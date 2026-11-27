@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/generate_sitemap.js && next build && node scripts/postbuild.js",
+    "build": "node scripts/generate_sitemap.js && next build --webpack && node scripts/postbuild.js",
     "start": "next start",
     "export": "npm run build",
     "lint": "eslint .",

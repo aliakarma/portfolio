@@ -252,20 +252,20 @@ export default function Home({
                 >
                   <Link
                     href="/research/"
-                    className="group flex items-center gap-2 px-6 sm:px-8 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[48px] shadow-lg shadow-gold-500/20"
+                    className="group flex items-center gap-2 px-5 sm:px-7 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[44px] shadow-lg shadow-gold-500/20"
                   >
                     View Research
                     <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/projects/"
-                    className="flex items-center gap-2 px-5 py-3 border border-gold-500/40 text-gold-400 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-500/10 transition-all min-h-[48px]"
+                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-gold-500/40 text-gold-400 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-500/10 transition-all min-h-[44px]"
                   >
                     Research Systems
                   </Link>
                   <Link
                     href="/contact/"
-                    className="flex items-center gap-2 px-5 py-3 border border-parchment-300/25 text-parchment-200 font-mono text-xs font-bold tracking-widest uppercase hover:border-gold-500/40 hover:text-gold-400 transition-all min-h-[48px]"
+                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-parchment-300/25 text-parchment-200 font-mono text-xs font-bold tracking-widest uppercase hover:border-gold-500/40 hover:text-gold-400 transition-all min-h-[44px]"
                   >
                     Contact
                   </Link>
@@ -275,7 +275,7 @@ export default function Home({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="View Google Scholar profile (opens in new tab)"
-                      className="flex items-center justify-center w-12 h-12 border border-gold-500/40 text-gold-400 hover:bg-gold-500/10 transition-all"
+                      className="flex items-center justify-center w-11 h-11 border border-gold-500/40 text-gold-400 hover:bg-gold-500/10 transition-all"
                     >
                       <BookOpen size={18} aria-hidden="true" />
                     </a>
@@ -284,7 +284,7 @@ export default function Home({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Download CV (opens in new tab)"
-                      className="flex items-center justify-center w-12 h-12 border border-parchment-300/25 text-parchment-200 hover:border-parchment-300/50 transition-all"
+                      className="flex items-center justify-center w-11 h-11 border border-parchment-300/25 text-parchment-200 hover:border-parchment-300/50 transition-all"
                     >
                       <FileText size={18} aria-hidden="true" />
                     </a>

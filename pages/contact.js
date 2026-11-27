@@ -82,7 +82,7 @@ const socialLinks = [
 ]
 
 const inputClass =
-  'w-full bg-noir-700 border border-noir-500 hover:border-gold-500/30 focus:border-gold-500/60 text-parchment-100 px-4 py-3 font-mono text-sm outline-none transition-colors placeholder-parchment-400/45 rounded-sm'
+  'w-full bg-noir-700 border border-noir-500 hover:border-gold-500/30 focus:border-gold-500/60 text-parchment-100 px-4 py-3 font-mono text-[16px] sm:text-sm outline-none transition-colors placeholder-parchment-400/45 rounded-sm'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

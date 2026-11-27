@@ -153,7 +153,7 @@ export default function Blog({ papers }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search notes by title, topic, or summary…"
-                  className="w-full bg-noir-800/80 border border-parchment-300/15 focus:border-gold-500/60 text-parchment-100 pl-10 pr-4 py-2.5 font-mono text-xs outline-none transition-colors placeholder-parchment-400/50 rounded-sm min-h-[40px]"
+                  className="w-full bg-noir-800/80 border border-parchment-300/15 focus:border-gold-500/60 text-parchment-100 pl-10 pr-4 py-2.5 font-mono text-[16px] sm:text-xs outline-none transition-colors placeholder-parchment-400/50 rounded-sm min-h-[44px]"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">

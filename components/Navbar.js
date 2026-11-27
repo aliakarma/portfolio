@@ -135,19 +135,33 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile & tablet dropdown */}
+      {/* Mobile & tablet dropdown + backdrop */}
       <AnimatePresence>
         {mobileOpen && (
+          <m.div
+            key="mobile-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-30 bg-noir-900/80 backdrop-blur-sm lg:hidden"
+          />
+        )}
+        {mobileOpen && (
           <m.nav
+            key="mobile-menu"
             id="mobile-menu"
             aria-label="Mobile navigation"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18 }}
             style={{ top: `${navHeight}px` }}
-            className="fixed left-0 right-0 z-40 bg-noir-900/98 backdrop-blur-lg border-b border-gold-500/20 lg:hidden overflow-hidden shadow-2xl"
+            className="fixed left-0 right-0 z-40 bg-noir-900 border-b border-gold-500/25 lg:hidden overflow-y-auto max-h-[calc(100vh-4.5rem)] shadow-2xl"
           >
-            <div className="max-w-4xl mx-auto px-6 py-6">
+            <div className="max-w-4xl mx-auto px-6 py-5">
               <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-1 list-none">
                 {navLinks.map((link) => {
                   const linkPath = link.href.endsWith('/') ? link.href : `${link.href}/`
@@ -158,8 +172,9 @@ export default function Navbar() {
                         href={link.href}
                         onClick={() => setMobileOpen(false)}
                         aria-current={active ? 'page' : undefined}
-                        className={`block py-3 font-mono text-sm tracking-widest uppercase border-b border-parchment-300/10 ${active ? 'text-gold-400 font-semibold' : 'text-parchment-200 hover:text-gold-300'
-                          }`}
+                        className={`flex items-center min-h-[48px] py-3 font-mono text-sm tracking-widest uppercase border-b border-parchment-300/10 ${
+                          active ? 'text-gold-400 font-semibold' : 'text-parchment-200 hover:text-gold-300'
+                        }`}
                       >
                         {link.label}
                       </Link>
@@ -173,7 +188,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Download CV (opens in new tab)"
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-gold-500/15 border border-gold-500/40 text-gold-400 font-mono text-xs tracking-widest uppercase rounded-sm min-h-[44px]"
+                  className="flex items-center justify-center gap-2 w-full py-3 bg-gold-500/15 border border-gold-500/40 text-gold-400 font-mono text-xs tracking-widest uppercase rounded-sm min-h-[48px]"
                 >
                   <FileText size={14} aria-hidden="true" /> Download CV
                 </a>

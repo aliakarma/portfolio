@@ -59,26 +59,26 @@ function BibTeXModal({ bibtex, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close BibTeX viewer"
-          className="absolute top-3 right-3 text-parchment-300 hover:text-parchment-100 p-1 min-h-[36px] min-w-[36px] flex items-center justify-center"
+          className="sticky top-0 float-right text-parchment-200 hover:text-parchment-100 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-noir-800/80 rounded-full"
         >
-          <X size={16} aria-hidden="true" />
+          <X size={18} aria-hidden="true" />
         </button>
 
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex items-center gap-2 mb-4 pr-10">
           <BookOpen size={14} className="text-gold-400" aria-hidden="true" />
           <span className="font-mono text-xs text-gold-400 tracking-widest uppercase">
             BibTeX Citation
           </span>
         </div>
 
-        <pre className="bg-noir-900/80 border border-noir-500 rounded-sm p-3 sm:p-4 font-mono text-xs text-parchment-200 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        <pre className="bg-noir-900/80 border border-noir-500 rounded-sm p-3 sm:p-4 font-mono text-xs text-parchment-200 overflow-x-auto whitespace-pre-wrap break-all sm:break-normal leading-relaxed max-h-[55vh] overflow-y-auto">
           {bibtex}
         </pre>
 
         <button
           type="button"
           onClick={handleCopy}
-          className={`mt-4 flex items-center gap-2 font-mono text-xs px-4 py-2 border transition min-h-[40px] ${copied
+          className={`mt-4 flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto font-mono text-xs px-4 py-2.5 border transition min-h-[44px] ${copied
             ? 'border-emerald-500/50 text-emerald-400 bg-emerald-900/20'
             : 'border-gold-500/40 text-gold-400 hover:bg-gold-500/10'
             }`}
@@ -99,7 +99,7 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
   const [showBib, setShowBib] = useState(false)
 
   const actionLinkClass =
-    'flex items-center gap-1 text-xs font-mono text-parchment-300/85 hover:text-gold-400 transition-colors min-h-[36px] px-1'
+    'flex items-center gap-1.5 text-xs font-mono text-parchment-300/90 hover:text-gold-400 transition-colors min-h-[44px] sm:min-h-[36px] px-2 sm:px-1.5'
 
   return (
     <>
@@ -289,7 +289,7 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
               <Link
                 href={noteHref(noteId)}
                 aria-label={`Read the plain-language research note for ${pub.title}`}
-                className="flex items-center gap-1 text-xs font-mono text-gold-400 hover:text-gold-300 min-h-[36px] px-1"
+                className="flex items-center gap-1.5 text-xs font-mono text-gold-400 hover:text-gold-300 min-h-[44px] sm:min-h-[36px] px-2 sm:px-1.5"
               >
                 <NotebookText size={11} aria-hidden="true" /> Research Note
               </Link>

@@ -76,12 +76,12 @@ function ProjectModal({ project, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close project details"
-          className="absolute top-6 right-6 text-parchment-300 hover:text-parchment-100 transition-colors p-1 min-h-[40px] min-w-[40px] flex items-center justify-center bg-noir-800/50 rounded-full"
+          className="sticky top-0 float-right z-10 text-parchment-200 hover:text-parchment-100 transition-colors p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-noir-800/85 border border-gold-500/20 rounded-full"
         >
           <X size={20} aria-hidden="true" />
         </button>
 
-        <div className="flex items-start gap-4 mb-8 pr-10">
+        <div className="flex items-start gap-4 mb-6 sm:mb-8 pr-12">
           <div className="w-12 h-12 border border-gold-500/30 bg-gold-500/10 flex items-center justify-center flex-shrink-0">
             <Code2 size={20} className="text-gold-400" aria-hidden="true" />
           </div>
@@ -262,7 +262,7 @@ export default function Projects({ projects }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search systems by name, technology, or topic…"
-                  className="w-full bg-noir-800/80 border border-parchment-300/15 focus:border-gold-500/60 text-parchment-100 pl-10 pr-4 py-2.5 font-mono text-xs outline-none transition-colors placeholder-parchment-400/50 rounded-sm min-h-[40px]"
+                  className="w-full bg-noir-800/80 border border-parchment-300/15 focus:border-gold-500/60 text-parchment-100 pl-10 pr-4 py-2.5 font-mono text-[16px] sm:text-xs outline-none transition-colors placeholder-parchment-400/50 rounded-sm min-h-[44px]"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
