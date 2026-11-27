@@ -1,33 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { groupColors } from '../data/researchThemes'
+import { useIsTouch } from '../lib/browser'
 
 /* Theme → filtered publication archive. */
 const topicHref = (tag) => `/research/?tag=${encodeURIComponent(tag)}`
-const nodeRadius = (count) => 8 + 3 * Math.sqrt(count)
+const nodeRadius = (count) => 7.5 + 2.4 * Math.sqrt(count)
 
 /*
   `graph` comes from researchGraph() in lib/content.js, computed from the
   papers at build time. This component only draws it.
 */
 export default function ResearchGraph({ graph }) {
-  const svgRef    = useRef(null)
-  const router    = useRouter()
-  const routerRef = useRef(router)
+  const containerRef = useRef(null)
+  const svgRef       = useRef(null)
+  const router       = useRouter()
+  const routerRef    = useRef(router)
   const [tooltip, setTooltip] = useState(null)
   const [loaded,  setLoaded]  = useState(false)
-  const [isTouch, setIsTouch] = useState(false)
+  const isTouch = useIsTouch()
 
   useEffect(() => { routerRef.current = router }, [router])
 
   useEffect(() => {
-    setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0)
-  }, [])
-
-  useEffect(() => {
-    let sim, cleanup
+    let sim, cleanup, io, tipTimer
 
     const init = async () => {
       let d3
@@ -47,7 +45,7 @@ export default function ResearchGraph({ graph }) {
 
       const svg = d3.select(svgRef.current)
       const W   = svgRef.current.clientWidth || 700
-      const H   = W < 480 ? 340 : 460
+      const H   = W < 640 ? 320 : W < 1024 ? 350 : 380
       svg.attr('width', W).attr('height', H)
       svg.selectAll('*').remove()
 
@@ -58,29 +56,34 @@ export default function ResearchGraph({ graph }) {
       feMerge.append('feMergeNode').attr('in', 'coloredBlur')
       feMerge.append('feMergeNode').attr('in', 'SourceGraphic')
 
-      const nodes = graph.nodes.map(n => ({ ...n, r: nodeRadius(n.count) }))
+      const total = Math.max(graph.nodes.length, 1)
+      const nodes = graph.nodes.map((n, i) => {
+        const angle = (2 * Math.PI * i) / total
+        return {
+          ...n,
+          r: nodeRadius(n.count),
+          x: W / 2 + Math.cos(angle) * (W * 0.34),
+          y: H / 2 + Math.sin(angle) * (H * 0.28),
+        }
+      })
       const edges = graph.edges.map(e => ({ ...e }))
       const strength = (d) => Math.min(d.shared, 8)
 
       sim = d3.forceSimulation(nodes)
-        .force('link',      d3.forceLink(edges).id(d => d.id).distance(d => 150 - strength(d) * 8))
-        .force('charge',    d3.forceManyBody().strength(-300))
+        .alphaMin(0.012)
+        .force('link',      d3.forceLink(edges).id(d => d.id).distance(d => 155 - strength(d) * 5))
+        .force('charge',    d3.forceManyBody().strength(-460))
         .force('center',    d3.forceCenter(W / 2, H / 2))
-        .force('collision', d3.forceCollide().radius(d => d.r + 20))
-        // themes with no links would otherwise drift to the corners
-        .force('x',         d3.forceX(W / 2).strength(0.05))
+        .force('collision', d3.forceCollide().radius(d => Math.max(d.r + 28, d.id.length * 3.35 + 10)).iterations(4))
+        .force('x',         d3.forceX(W / 2).strength(0.02))
         .force('y',         d3.forceY(H / 2).strength(0.08))
 
       const link = svg.append('g').selectAll('line')
         .data(edges)
         .join('line')
-        .attr('stroke', 'rgba(232,169,0,0.12)')
+        .attr('stroke', 'rgba(232,169,0,0.14)')
         .attr('stroke-width', d => 0.5 + strength(d) * 0.4)
 
-      /*
-        The tooltip is position:fixed, so it takes CLIENT coordinates and is
-        clamped inside the viewport on both axes.
-      */
       const TOOLTIP_W = 320
       const TOOLTIP_H = 170
       const CURSOR_DX = 12
@@ -118,15 +121,15 @@ export default function ResearchGraph({ graph }) {
           setTooltip(prev => prev ? { ...prev, ...pos } : prev)
         })
         .on('mouseleave', () => setTooltip(null))
-        // d3-drag suppresses this click after a real drag, so dragging never navigates.
-        .on('click', (event, d) => routerRef.current.push(topicHref(d.id)))
-        /* Touch: a tap shows the tooltip; the theme links below the graph navigate. */
-        .on('touchstart', (event, d) => {
-          event.preventDefault()
-          const t = event.touches[0]
-          setTooltip({ node: d, ...clampTooltip(t.clientX, t.clientY) })
-        }, { passive: false })
-        .on('touchend', () => { setTimeout(() => setTooltip(null), 1500) })
+        .on('click', (event, d) => {
+          if (event.pointerType === 'touch') {
+            clearTimeout(tipTimer)
+            setTooltip({ node: d, ...clampTooltip(event.clientX, event.clientY) })
+            tipTimer = setTimeout(() => setTooltip(null), 2000)
+            return
+          }
+          routerRef.current.push(topicHref(d.id))
+        })
 
       node.append('circle')
         .attr('r', d => d.r + 8)
@@ -147,24 +150,27 @@ export default function ResearchGraph({ graph }) {
         .text(d => d.count)
         .attr('text-anchor', 'middle')
         .attr('dy', '0.35em')
-        .attr('font-family', "'JetBrains Mono', monospace")
+        .attr('font-family', 'var(--font-jetbrains), ui-monospace, monospace')
         .attr('font-size', '10px')
         .attr('fill', d => groupColors[d.group])
 
       node.append('text')
         .text(d => d.id)
         .attr('text-anchor', 'middle')
-        .attr('dy', d => d.r + 16)
-        .attr('font-family', "'JetBrains Mono', monospace")
-        .attr('font-size', '9px')
-        .attr('fill', 'rgba(237,229,208,0.7)')
+        .attr('dy', d => d.r + 17)
+        .attr('font-family', 'var(--font-jetbrains), ui-monospace, monospace')
+        .attr('font-size', '10.5px')
+        .attr('fill', 'rgba(237,229,208,0.92)')
+        .attr('paint-order', 'stroke')
+        .attr('stroke', '#0d0e1a')
+        .attr('stroke-width', 3.5)
+        .attr('stroke-linejoin', 'round')
 
       sim.on('tick', () => {
-        // keep nodes and their labels (≈5.5px per 9px mono character) inside the canvas
         nodes.forEach(d => {
-          const half = Math.max(d.r, d.id.length * 2.75) + 4
+          const half = Math.max(d.r + 6, d.id.length * 3.15) + 6
           d.x = Math.max(half, Math.min(W - half, d.x))
-          d.y = Math.max(d.r + 4, Math.min(H - d.r - 24, d.y))
+          d.y = Math.max(d.r + 8, Math.min(H - d.r - 24, d.y))
         })
         link
           .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
@@ -172,7 +178,25 @@ export default function ResearchGraph({ graph }) {
         node.attr('transform', d => `translate(${d.x},${d.y})`)
       })
 
-      cleanup = () => { sim.stop(); svg.selectAll('*').remove() }
+      /* Pause simulation when offscreen to avoid idle CPU ticks */
+      if (containerRef.current && 'IntersectionObserver' in window) {
+        io = new IntersectionObserver(([entry]) => {
+          if (!sim) return
+          if (entry.isIntersecting) {
+            if (sim.alpha() > sim.alphaMin()) sim.restart()
+          } else {
+            sim.stop()
+          }
+        })
+        io.observe(containerRef.current)
+      }
+
+      cleanup = () => {
+        clearTimeout(tipTimer)
+        io?.disconnect()
+        sim.stop()
+        svg.selectAll('*').remove()
+      }
       setLoaded(true)
     }
 
@@ -183,7 +207,7 @@ export default function ResearchGraph({ graph }) {
   const byCount = [...graph.nodes].sort((a, b) => b.count - a.count)
 
   return (
-    <div className="relative w-full">
+    <div ref={containerRef} className="relative w-full">
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
           <p className="font-mono text-xs text-parchment-400 animate-pulse">Initializing graph…</p>
@@ -194,34 +218,34 @@ export default function ResearchGraph({ graph }) {
         ref={svgRef}
         role="img"
         aria-label={`Research graph: ${graph.nodes.length} themes across ${graph.paperCount} papers. The same themes are listed as links below.`}
-        className="w-full rounded-sm"
-        style={{ minHeight: 320, opacity: loaded ? 1 : 0, transition: 'opacity 0.5s' }}
+        className="w-full rounded-sm h-[320px] sm:h-[350px] lg:h-[380px]"
+        style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.5s' }}
       />
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-3 sm:gap-4 mt-3 justify-center">
+      <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-2 justify-center">
         {Object.entries(groupColors).map(([group, color]) => (
           <div key={group} className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />
-            <span className="font-mono text-xs text-parchment-400/60 capitalize">{group}</span>
+            <span className="font-mono text-[11px] text-parchment-300/80 capitalize">{group}</span>
           </div>
         ))}
-        <span className="font-mono text-xs text-parchment-400/40 ml-2">
-          · {isTouch ? 'tap a node for details' : 'click a node to see its papers · drag to explore'}
+        <span className="font-mono text-[11px] text-parchment-400/80 ml-1">
+          · {isTouch ? 'tap a node for details' : 'click a node to open its papers · drag to explore'}
         </span>
       </div>
 
       {/* The same themes as real links: keyboard, screen-reader and touch friendly */}
-      <nav aria-label="Browse papers by theme" className="mt-6 pt-5 border-t border-gold-500/10">
-        <p className="font-mono text-xs text-parchment-400 mb-3">
-          Built from {graph.paperCount} papers. Each number is the count of papers on that theme; open one to see them.
+      <nav aria-label="Browse papers by theme" className="mt-3 pt-3 border-t border-gold-500/10">
+        <p className="font-mono text-[11px] text-parchment-300/85 mb-2">
+          Built from {graph.paperCount} papers — select a theme to view matching papers:
         </p>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-1.5">
           {byCount.map(n => (
             <li key={n.id}>
               <Link
                 href={topicHref(n.id)}
-                className="inline-flex items-center gap-2 font-mono text-xs px-3 py-1.5 border border-parchment-300/15 rounded-sm text-parchment-300 hover:border-gold-500/40 hover:text-gold-300 transition-colors min-h-[36px]"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 border border-parchment-300/20 rounded-sm text-parchment-200 hover:border-gold-500/40 hover:text-gold-300 transition-colors min-h-[34px] sm:min-h-[30px]"
               >
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: groupColors[n.group] }} aria-hidden="true" />
                 {n.id}
@@ -234,7 +258,7 @@ export default function ResearchGraph({ graph }) {
 
       <AnimatePresence>
         {tooltip && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
@@ -243,12 +267,12 @@ export default function ResearchGraph({ graph }) {
           >
             <div className="glass-card border border-gold-500/25 p-3 max-w-xs shadow-xl">
               <p className="font-display text-base text-parchment-100 mb-1">{tooltip.node.id}</p>
-              <p className="font-body text-xs text-parchment-400 leading-relaxed mb-2">{tooltip.node.description}</p>
-              <p className="font-mono text-xs text-gold-400/70">
-                {tooltip.node.count} paper{tooltip.node.count !== 1 ? 's' : ''}{isTouch ? '' : ' · click to view'}
+              <p className="font-body text-xs text-parchment-300 leading-relaxed mb-2">{tooltip.node.description}</p>
+              <p className="font-mono text-xs text-gold-400">
+                {tooltip.node.count} paper{tooltip.node.count !== 1 ? 's' : ''}{isTouch ? ' · open from list below' : ' · click to view'}
               </p>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

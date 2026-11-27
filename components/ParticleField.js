@@ -1,16 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 export default function ParticleField() {
   const canvasRef = useRef(null)
 
   useEffect(() => {
-    /*
-      Accessibility Fix: skip animation entirely for users who prefer reduced motion.
-      This respects WCAG 2.1 criterion 2.3.3 for vestibular disorders.
-    */
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
+    const saveData = navigator.connection?.saveData
+    const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2
+    if (prefersReduced || saveData || lowCores) return
 
     const canvas = canvasRef.current
     if (!canvas) return
@@ -20,9 +18,8 @@ export default function ParticleField() {
     let W = window.innerWidth
     let H = window.innerHeight
 
-    /* Responsive Fix: fewer particles on mobile to save battery and GPU */
     const isMobile = W < 640
-    const PARTICLE_COUNT = isMobile ? 40 : 80
+    const PARTICLE_COUNT = isMobile ? 32 : 64
 
     canvas.width = W
     canvas.height = H
@@ -118,17 +115,17 @@ export default function ParticleField() {
   }, [])
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 2.5, ease: 'easeOut' }}
     >
       <canvas
         ref={canvasRef}
-        aria-hidden="true"           /* Accessibility Fix: purely decorative, hide from screen readers */
+        aria-hidden="true"
         className="fixed top-0 left-0 w-full h-full pointer-events-none z-0"
         style={{ opacity: 0.6 }}
       />
-    </motion.div>
+    </m.div>
   )
 }

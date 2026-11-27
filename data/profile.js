@@ -15,6 +15,7 @@ export const profile = {
   location: "Madinah, Saudi Arabia",
   degree: "B.S. Information Technology (2023–2027)",
   email: "aliakarma974@gmail.com",
+  academicEmail: "443059463@stu.iu.edu.sa",
   github: "https://github.com/aliakarma",
   scholar: "https://scholar.google.com/citations?user=kQZZJtYAAAAJ&hl=en",
   linkedin: "https://www.linkedin.com/in/aliakarma",
@@ -98,7 +99,7 @@ I work on this from three directions. Verification and validation: turning high-
   experience: [
     {
       role: "Research Intern",
-      institution: "King Fahd University of Petroleum and Minerals (KFUPM)",
+      institution: "AI V&V Lab, King Fahd University of Petroleum and Minerals (KFUPM)",
       period: "Jun 2026 – Present",
       bullets: [
         "Developing and evaluating HiVA, a value-aware hierarchical multi-agent RL system for wildfire suppression using Cell2Fire, with robustness testing across 16 distribution-shift conditions, including California↔Saudi transfer, rotated wind, ignition, and asset-layout changes.",
@@ -151,6 +152,12 @@ I work on this from three directions. Verification and validation: turning high-
       description: "Recognized for high-quality research contribution and presentation on Agentic AI Governance.",
     },
     {
+      title: "Certificate of Appreciation (Presented Research)",
+      issuer: "ICBDT 2025",
+      year: 2025,
+      description: "Recognized for presented research contributions at the International Conference on Business and Digital Technology (Bahrain).",
+    },
+    {
       title: "Mindware: Critical Thinking",
       issuer: "University of Michigan (Coursera)",
       year: 2024,
@@ -168,6 +175,30 @@ I work on this from three directions. Verification and validation: turning high-
       year: 2023,
       description: "Awarded for exceptional academic performance and potential in computer science and information technology.",
     },
+  ],
+
+  funding: [
+    {
+      funder: "King Salman Center for Disability Research (KSCDR)",
+      grantId: "KSRG-2026-321",
+      year: "2026",
+      description: "Funded disability-inclusive assistive and federated agentic AI research producing ADAPT (Journal of Disability Research) and FedAgent-Chain (MDPI Smart Cities).",
+      publicationIds: [12, 11],
+    },
+  ],
+
+  skills: [
+    { group: "AI & ML", items: ["PyTorch", "Hugging Face Transformers", "scikit-learn", "NumPy", "SHAP / XAI"] },
+    { group: "Agentic AI & LLMs", items: ["LangChain", "LangGraph", "Model Context Protocol (MCP)", "Prompt-Injection Defense", "Adversarial Robustness"] },
+    { group: "Reinforcement Learning", items: ["MAPPO", "CTDE", "C-Dec-POMDP", "Lagrangian Constrained RL", "PPO"] },
+    { group: "Trustworthy AI & V&V", items: ["AI V&V (VNVSpec)", "Safety Evaluation", "Human Oversight", "Federated Learning Privacy", "Blockchain Auditability"] },
+    { group: "Research Engineering", items: ["Python", "Git", "Linux", "Docker", "pytest", "LaTeX", "Zenodo"] },
+  ],
+
+  languages: [
+    { name: "Urdu", level: "Native" },
+    { name: "English", level: "Professional proficiency" },
+    { name: "Arabic", level: "Professional proficiency" },
   ],
 
   volunteer: [

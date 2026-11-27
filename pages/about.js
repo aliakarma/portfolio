@@ -1,6 +1,10 @@
 import Head from 'next/head'
-import { motion } from 'framer-motion'
-import { MapPin, Calendar, Award, BookOpen, Microscope, GraduationCap, Github, Linkedin, Mail, Link2 } from 'lucide-react'
+import Link from 'next/link'
+import { m } from 'framer-motion'
+import {
+  MapPin, Calendar, Award, BookOpen, Microscope, GraduationCap,
+  Github, Linkedin, Mail, Link2, FileText, Globe, Wrench, HeartHandshake
+} from 'lucide-react'
 import Meta from '../components/Meta'
 import PageTransition from '../components/PageTransition'
 import SectionReveal from '../components/SectionReveal'
@@ -8,8 +12,8 @@ import { profile } from '../data/profile'
 import { SITE_URL, PROFILE_IMAGE_URL } from '../data/site'
 import { jsonLd } from '../lib/jsonld'
 import { siteCounts, venuesByType } from '../lib/content'
+import { pubHref } from '../lib/publications'
 
-/* Counts and venues are computed at build time from the data files. */
 export async function getStaticProps() {
   return { props: { counts: siteCounts(), journals: venuesByType('journal') } }
 }
@@ -54,7 +58,7 @@ export default function About({ counts, journals }) {
     <>
       <Meta
         title="About"
-        description={`About ${profile.name}: background, research experience, and awards. ${profile.summary}`}
+        description="About Ali Akarma: AI researcher at IU Madinah & KFUPM working on agentic AI, trustworthy AI, AI V&V, and secure multi-agent systems."
         type="profile"
       />
       <Head>
@@ -62,15 +66,8 @@ export default function About({ counts, journals }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(ABOUT_JSONLD) }}
         />
-        {/*
-          The profile photo is this page's LCP element. The navbar avatar
-          references the same file earlier in the document, so the request
-          otherwise starts at low image priority. `type` makes browsers
-          without AVIF skip the preload and use the <picture> fallback.
-        */}
-        <link rel="preload" as="image" href="/profile-384.avif" type="image/avif" fetchpriority="high" />
+        <link rel="preload" as="image" href="/profile-384.avif" type="image/avif" fetchPriority="high" />
       </Head>
-
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
@@ -92,86 +89,120 @@ export default function About({ counts, journals }) {
               </div>
             </SectionReveal>
 
-            <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+            <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
 
               {/* Sidebar */}
-              <div className="md:col-span-1">
+              <div className="lg:col-span-1">
                 <SectionReveal>
-                  {/* Profile photo — explicit dimensions prevent CLS */}
-                  <div className="relative mb-8">
-                    <div className="w-48 h-48 mx-auto md:mx-0 border border-gold-500/30 bg-noir-700 flex items-center justify-center relative overflow-hidden">
-                      <picture className="contents">
-                        <source srcSet="/profile-384.avif" type="image/avif" />
-                        <source srcSet="/profile-384.webp" type="image/webp" />
-                        <img
-                          src="/profile-384.png"
-                          alt="Ali Akarma"
-                          width={192}
-                          height={192}
-                          className="w-48 h-48 object-cover"
-                        />
-                      </picture>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 mb-8">
-                    {[
-                      { icon: <MapPin        size={14} />, text: profile.location },
-                      { icon: <GraduationCap size={14} />, text: profile.institution },
-                      { icon: <BookOpen      size={14} />, text: 'Google Scholar', href: profile.scholar },
-                      ...(profile.orcid ? [{ icon: <Link2 size={14} />, text: 'ORCID', href: profile.orcid }] : []),
-                      { icon: <Microscope    size={14} />, text: `${counts.published} Publications · ${counts.underReview} Under Review` },
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-start gap-3 text-parchment-300">
-                        <div className="text-gold-400 flex-shrink-0 mt-0.5" aria-hidden="true">{item.icon}</div>
-                        {item.href ? (
-                          <a
-                            href={item.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-xs hover-underline text-gold-400 break-words"
-                          >
-                            {item.text}
-                          </a>
-                        ) : (
-                          <span className="font-mono text-xs break-words">{item.text}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Social links — 44px min touch targets */}
-                  <div className="flex gap-3 mb-8 flex-wrap">
-                    {socialLinks.map((s, i) => (
-                      <a
-                        key={i}
-                        href={s.href}
-                        target={s.href.startsWith('mailto') ? undefined : '_blank'}
-                        rel="noopener noreferrer"
-                        aria-label={s.label}
-                        className="text-parchment-400 hover:text-gold-400 transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                      >
-                        <span aria-hidden="true">{s.icon}</span>
-                      </a>
-                    ))}
-                  </div>
-
-                  <div>
-                    <h3 className="font-mono text-xs text-gold-400 tracking-widest uppercase mb-4">Research Areas</h3>
-                    <div className="space-y-2">
-                      {profile.researchInterests.map(({ label }) => (
-                        <div key={label} className="flex items-start gap-2 text-parchment-300">
-                          <div className="w-1 h-1 rounded-full bg-gold-400 mt-2 flex-shrink-0" aria-hidden="true" />
-                          <span className="font-body text-sm leading-relaxed">{label}</span>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-6 items-start">
+                    <div>
+                      <div className="relative mb-6">
+                        <div className="w-48 h-48 mx-auto sm:mx-0 border border-gold-500/30 bg-noir-700 flex items-center justify-center relative overflow-hidden">
+                          <picture className="contents">
+                            <source srcSet="/profile-384.avif" type="image/avif" />
+                            <source srcSet="/profile-384.webp" type="image/webp" />
+                            <img
+                              src="/profile-384.png"
+                              alt="Ali Akarma"
+                              width={192}
+                              height={192}
+                              className="w-48 h-48 object-cover"
+                            />
+                          </picture>
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="space-y-3 mb-6">
+                        {[
+                          { icon: <MapPin        size={14} />, text: profile.location },
+                          { icon: <GraduationCap size={14} />, text: profile.institution },
+                          { icon: <BookOpen      size={14} />, text: 'Google Scholar', href: profile.scholar },
+                          ...(profile.orcid ? [{ icon: <Link2 size={14} />, text: 'ORCID', href: profile.orcid }] : []),
+                          { icon: <Microscope    size={14} />, text: `${counts.published} Publications · ${counts.underReview} Under Review` },
+                        ].map((item, i) => (
+                          <div key={i} className="flex items-start gap-3 text-parchment-300">
+                            <div className="text-gold-400 flex-shrink-0 mt-0.5" aria-hidden="true">{item.icon}</div>
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-xs hover-underline text-gold-400 break-words"
+                              >
+                                {item.text}
+                              </a>
+                            ) : (
+                              <span className="font-mono text-xs break-words">{item.text}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Download CV button */}
+                      <div className="mb-6">
+                        <a
+                          href={profile.cv}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Download full academic CV (opens in new tab)"
+                          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto lg:w-full px-5 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[44px]"
+                        >
+                          <FileText size={14} aria-hidden="true" /> Download CV (PDF)
+                        </a>
+                      </div>
+
+                      {/* Social links */}
+                      <div className="flex gap-3 mb-6 lg:mb-8 flex-wrap">
+                        {socialLinks.map((s, i) => (
+                          <a
+                            key={i}
+                            href={s.href}
+                            target={s.href.startsWith('mailto') ? undefined : '_blank'}
+                            rel={s.href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+                            aria-label={s.label}
+                            className="text-parchment-300/80 hover:text-gold-400 transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                          >
+                            <span aria-hidden="true">{s.icon}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="mb-8">
+                        <h2 className="font-mono text-xs text-gold-400 tracking-widest uppercase mb-4">Research Areas</h2>
+                        <div className="space-y-2">
+                          {profile.researchInterests.map(({ label }) => (
+                            <div key={label} className="flex items-start gap-2 text-parchment-300">
+                              <div className="w-1 h-1 rounded-full bg-gold-400 mt-2 flex-shrink-0" aria-hidden="true" />
+                              <span className="font-body text-sm leading-relaxed">{label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {profile.languages && (
+                        <div>
+                          <h2 className="font-mono text-xs text-gold-400 tracking-widest uppercase mb-3 flex items-center gap-2">
+                            <Globe size={12} aria-hidden="true" /> Languages
+                          </h2>
+                          <div className="space-y-1.5">
+                            {profile.languages.map((lang) => (
+                              <div key={lang.name} className="flex items-baseline justify-between font-mono text-xs text-parchment-300">
+                                <span>{lang.name}</span>
+                                <span className="text-parchment-400">{lang.level}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </SectionReveal>
               </div>
 
               {/* Main content */}
-              <div className="md:col-span-2 space-y-12">
+              <div className="lg:col-span-2 space-y-12">
 
                 <SectionReveal delay={0.1}>
                   <div>
@@ -190,7 +221,7 @@ export default function About({ counts, journals }) {
                   <div>
                     <h2 className="font-display text-2xl text-parchment-100 mb-6">Education</h2>
                     {profile.education.map(edu => (
-                      <motion.div
+                      <m.div
                         key={edu.institution}
                         whileHover={{ x: 4 }}
                         className="glass-card pub-card-accent p-5 sm:p-6 pl-7 mb-4"
@@ -203,7 +234,7 @@ export default function About({ counts, journals }) {
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <Calendar size={12} className="text-parchment-400" aria-hidden="true" />
-                            <span className="font-mono text-xs text-parchment-400">{edu.period}</span>
+                            <span className="font-mono text-xs text-parchment-300">{edu.period}</span>
                             {edu.current && (
                               <span className="font-mono text-xs bg-green-900/30 text-green-400 border border-green-700/30 px-2 py-0.5 rounded-sm">
                                 Current
@@ -221,20 +252,20 @@ export default function About({ counts, journals }) {
                         </ul>
                         {edu.thesisInterest && (
                           <div className="p-3 bg-gold-500/5 border border-gold-500/10 rounded-sm">
-                            <p className="font-mono text-[10px] text-gold-400 uppercase tracking-widest mb-1">Thesis Interest</p>
+                            <p className="font-mono text-[11px] text-gold-400 uppercase tracking-widest mb-1">Thesis Interest</p>
                             <p className="font-body text-sm text-parchment-200">{edu.thesisInterest}</p>
                           </div>
                         )}
-                      </motion.div>
+                      </m.div>
                     ))}
                   </div>
                 </SectionReveal>
 
                 <SectionReveal delay={0.2}>
                   <div>
-                    <h2 className="font-display text-2xl text-parchment-100 mb-6">Research & Professional Experience</h2>
+                    <h2 className="font-display text-2xl text-parchment-100 mb-6">Research &amp; Professional Experience</h2>
                     {profile.experience.map(exp => (
-                      <motion.div
+                      <m.div
                         key={`${exp.role}-${exp.institution}`}
                         whileHover={{ x: 4 }}
                         className="glass-card pub-card-accent p-5 sm:p-6 pl-7 mb-4"
@@ -247,7 +278,7 @@ export default function About({ counts, journals }) {
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <Calendar size={12} className="text-parchment-400" aria-hidden="true" />
-                            <span className="font-mono text-xs text-parchment-400">{exp.period}</span>
+                            <span className="font-mono text-xs text-parchment-300">{exp.period}</span>
                           </div>
                         </div>
                         <ul className="space-y-2">
@@ -258,10 +289,40 @@ export default function About({ counts, journals }) {
                             </li>
                           ))}
                         </ul>
-                      </motion.div>
+                      </m.div>
                     ))}
                   </div>
                 </SectionReveal>
+
+                {profile.funding && (
+                  <SectionReveal delay={0.21}>
+                    <div>
+                      <h2 className="font-display text-2xl text-parchment-100 mb-6">Funded Research</h2>
+                      <div className="space-y-4">
+                        {profile.funding.map((f) => (
+                          <div key={f.grantId} className="glass-card pub-card-accent p-5 pl-7">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                              <h3 className="font-display text-lg text-parchment-100">{f.funder}</h3>
+                              <span className="font-mono text-xs text-gold-400 border border-gold-500/25 px-2 py-0.5 rounded-sm">
+                                Grant {f.grantId} · {f.year}
+                              </span>
+                            </div>
+                            <p className="font-body text-sm text-parchment-300 leading-relaxed mb-3">{f.description}</p>
+                            {f.publicationIds?.length > 0 && (
+                              <div className="flex flex-wrap gap-3">
+                                {f.publicationIds.map(id => (
+                                  <Link key={id} href={pubHref(id)} className="font-mono text-xs text-gold-400 hover:underline">
+                                    View Publication #{id} →
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </SectionReveal>
+                )}
 
                 <SectionReveal delay={0.22}>
                   <div>
@@ -269,7 +330,7 @@ export default function About({ counts, journals }) {
                     <div className="grid sm:grid-cols-2 gap-4">
                       {profile.expertise.map((item, i) => (
                         <div key={i} className="glass-card p-5 border border-gold-500/10">
-                          <h4 className="font-mono text-xs text-gold-400 uppercase tracking-widest mb-2">{item.title}</h4>
+                          <h3 className="font-mono text-xs text-gold-400 uppercase tracking-widest mb-2">{item.title}</h3>
                           <p className="font-body text-sm text-parchment-300 leading-relaxed">{item.desc}</p>
                         </div>
                       ))}
@@ -277,34 +338,87 @@ export default function About({ counts, journals }) {
                   </div>
                 </SectionReveal>
 
+                {profile.skills && (
+                  <SectionReveal delay={0.24}>
+                    <div>
+                      <h2 className="font-display text-2xl text-parchment-100 mb-6 flex items-center gap-2">
+                        <Wrench size={18} className="text-gold-400" aria-hidden="true" /> Technical Skills
+                      </h2>
+                      <div className="glass-card p-5 sm:p-6 space-y-4 border border-gold-500/10">
+                        {profile.skills.map((cat) => (
+                          <div key={cat.group} className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-4 border-b border-noir-600/50 last:border-b-0 pb-3 last:pb-0">
+                            <h3 className="font-mono text-xs text-gold-400 uppercase tracking-wider sm:w-48 flex-shrink-0">
+                              {cat.group}
+                            </h3>
+                            <div className="flex flex-wrap gap-1.5">
+                              {cat.items.map(skill => (
+                                <span key={skill} className="tag-badge">{skill}</span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </SectionReveal>
+                )}
+
                 <SectionReveal delay={0.25}>
                   <div>
                     <h2 className="font-display text-2xl text-parchment-100 mb-6">Awards &amp; Certifications</h2>
                     <div className="grid sm:grid-cols-2 gap-4">
                       {profile.awards.map((award, i) => (
-                        <motion.div
+                        <m.div
                           key={award.title}
                           initial={{ opacity: 0, scale: 0.95 }}
                           whileInView={{ opacity: 1, scale: 1 }}
                           viewport={{ once: true }}
-                          transition={{ delay: i * 0.08 }}
+                          transition={{ delay: Math.min(i, 5) * 0.06 }}
                           whileHover={{ y: -2 }}
                           className="glass-card p-5"
                         >
                           <div className="flex items-start gap-3">
                             <Award size={16} className="text-gold-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
                             <div className="min-w-0">
-                              <h4 className="font-display text-base text-parchment-100 leading-snug mb-1">{award.title}</h4>
-                              <p className="font-mono text-xs text-gold-400/80">{award.issuer}</p>
-                              <p className="font-body text-xs text-parchment-400 mt-2 leading-relaxed">{award.description}</p>
-                              <p className="font-mono text-[10px] text-parchment-400/50 mt-2">{award.year}</p>
+                              <h3 className="font-display text-base text-parchment-100 leading-snug mb-1">{award.title}</h3>
+                              <p className="font-mono text-xs text-gold-400/90">{award.issuer}</p>
+                              <p className="font-body text-xs text-parchment-300/90 mt-2 leading-relaxed">{award.description}</p>
+                              <p className="font-mono text-[11px] text-parchment-400/80 mt-2">{award.year}</p>
                             </div>
                           </div>
-                        </motion.div>
+                        </m.div>
                       ))}
                     </div>
                   </div>
                 </SectionReveal>
+
+                {profile.volunteer && (
+                  <SectionReveal delay={0.27}>
+                    <div>
+                      <h2 className="font-display text-2xl text-parchment-100 mb-6 flex items-center gap-2">
+                        <HeartHandshake size={18} className="text-gold-400" aria-hidden="true" /> Community &amp; Volunteering
+                      </h2>
+                      {profile.volunteer.map((v) => (
+                        <div key={v.institution} className="glass-card pub-card-accent p-5 pl-7">
+                          <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                              <h3 className="font-display text-lg text-parchment-100">{v.role}</h3>
+                              <p className="font-mono text-xs text-gold-400 mt-1">{v.institution}</p>
+                            </div>
+                            <span className="font-mono text-xs text-parchment-300">{v.period}</span>
+                          </div>
+                          <ul className="space-y-1.5">
+                            {v.bullets.map((b, i) => (
+                              <li key={i} className="flex items-start gap-2 text-parchment-300">
+                                <div className="w-1 h-1 rounded-full bg-gold-400 mt-1.5 flex-shrink-0" aria-hidden="true" />
+                                <span className="font-body text-sm leading-relaxed">{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </SectionReveal>
+                )}
 
               </div>
             </div>

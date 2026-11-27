@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 const variants = {
   initial: { opacity: 0, y: 24 },
@@ -8,13 +8,13 @@ const variants = {
 
 export default function PageTransition({ children }) {
   return (
-    <motion.div
+    <m.div
       variants={variants}
       initial="initial"
       animate="enter"
       exit="exit"
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

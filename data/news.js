@@ -9,9 +9,23 @@
 
 export const newsEvents = [
   {
+    id: 'vtc-2026-presentation',
+    date: 'September 6, 2026',
+    title: 'Presented work on gradient-based client identity inference in federated learning at IEEE VTC2026-Fall',
+    venue: 'IEEE VTC2026-Fall',
+    publicationId: 17,
+  },
+  {
+    id: 'kscdr-grant-2026',
+    date: 'June 30, 2026',
+    title: 'Published KSCDR-funded research on inclusive assistive & federated agentic AI (Grant KSRG-2026-321)',
+    venue: 'KSCDR',
+    publicationId: 12,
+  },
+  {
     id: 'kfupm-internship',
     date: 'June 1, 2026',
-    title: 'Started a research internship at King Fahd University of Petroleum and Minerals (KFUPM)',
+    title: 'Started a research internship at the AI V&V Lab, King Fahd University of Petroleum and Minerals (KFUPM)',
   },
   {
     id: 'climate-preprint',
@@ -19,5 +33,19 @@ export const newsEvents = [
     title: 'Preprint released: Agentic AI for Climate-Resilient Cities: A PRISMA-Guided Review and Digital Twin Framework',
     venue: 'Preprints.org',
     publicationId: 16,
+  },
+  {
+    id: 'icetas-2026-award',
+    date: 'April 2, 2026',
+    title: 'Received Certificate of Appreciation (Research Excellence) for Agentic AI Governance at 10th ICETAS 2026',
+    venue: 'ICETAS 2026',
+    publicationId: 10,
+  },
+  {
+    id: 'icbdt-2025-award',
+    date: 'November 28, 2025',
+    title: 'Received Certificate of Appreciation for presented multi-agent AI research at ICBDT 2025',
+    venue: 'ICBDT 2025',
+    publicationId: 3,
   },
 ]

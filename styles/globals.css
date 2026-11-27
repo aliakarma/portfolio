@@ -1,55 +1,47 @@
-/* Fonts loaded via <link> in _document.js for non-blocking render */
+/*
+  Self-hosted fonts (--font-cormorant, --font-source, --font-jetbrains)
+  are injected in pages/_app.js via next/font/google CSS variables.
+*/
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/*
-  Font variables (--font-cormorant, --font-source, --font-jetbrains) are
-  defined in pages/_app.js from self-hosted next/font instances.
-*/
+/* ================= BASE RESETS ================= */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    min-width: 0; /* Prevents flex overflow globally */
+  }
 
-/* ================= RESET ================= */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  min-width: 0; /* Prevents flex overflow globally */
-}
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
 
-/* ================= BASE ================= */
-html {
-  scroll-behavior: smooth;
-  max-width: 100%;
-  overflow-x: hidden;
-}
+  body {
+    background-color: #08080f;
+    color: #ede5d0;
+    font-family: var(--font-source), Georgia, serif;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+  }
 
-body {
-  background-color: #08080f;
-  color: #ede5d0;
-  font-family: var(--font-source);
-  overflow-x: hidden;
-  /* Responsive Fix: break-word wraps long words at container edge as last resort */
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
+  h1, h2, h3, h4 {
+    font-family: var(--font-cormorant), Georgia, serif;
+    overflow-wrap: break-word;
+  }
 
-/* Responsive Fix: headings use hyphens for long words on narrow screens */
-h1, h2, h3, h4, h5, h6 {
-  hyphens: auto;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-/* ================= MEDIA ================= */
-img,
-video,
-canvas,
-svg {
-  max-width: 100%;
-  height: auto;
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 /* ================= SCROLLBAR ================= */
@@ -135,6 +127,25 @@ svg {
     background: rgba(26, 26, 46, 0.85);
     box-shadow: 0 8px 32px rgba(232, 169, 0, 0.12);
   }
+
+  /* Hide native pointer only while desktop custom arrow cursor is active */
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active input[type="text"],
+  html.custom-cursor-active input[type="email"],
+  html.custom-cursor-active input[type="search"],
+  html.custom-cursor-active input[type="url"],
+  html.custom-cursor-active input[type="tel"],
+  html.custom-cursor-active input[type="password"],
+  html.custom-cursor-active input[type="number"],
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active select,
+  html.custom-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
 }
 
 /* ================= DIVIDER ================= */
@@ -202,11 +213,7 @@ svg {
 }
 
 /* ================= TYPOGRAPHY ================= */
-@layer base {
-  h1, h2, h3, h4 {
-    font-family: var(--font-cormorant);
-  }
-}
+/* Heading font-family is declared in @layer base above. */
 
 /* ================= ANIMATIONS ================= */
 @keyframes shimmer {

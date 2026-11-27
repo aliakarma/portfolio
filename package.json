@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/generate_sitemap.js && next build",
+    "build": "node scripts/generate_sitemap.js && next build && node scripts/postbuild.js",
     "start": "next start",
-    "export": "next build",
+    "export": "npm run build",
     "lint": "eslint .",
     "images": "node scripts/optimize_images.js",
     "scholar:update": "node scripts/update_scholar.js",
@@ -20,17 +20,16 @@
     "d3-selection": "3.0.0",
     "framer-motion": "11.1.9",
     "lucide-react": "0.378.0",
-    "next": "^16.3.0",
+    "next": "^16.4.6",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-type-animation": "3.2.0"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "autoprefixer": "10.4.19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.3.0",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.26",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.5",
     "tailwindcss": "3.4.3"
   },
   "overrides": {

@@ -4,7 +4,7 @@ import { profile } from '../data/profile'
 import { PAGES } from '../data/nav'
 
 export default function Footer() {
-  const year = new Date().getFullYear()
+  const year = process.env.NEXT_PUBLIC_BUILD_YEAR || '2026'
 
   const socialLinks = [
     { icon: <BookOpen size={18} />, href: profile.scholar,  label: 'Google Scholar Profile' },
@@ -20,9 +20,9 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
 
           <div className="text-center md:text-left">
-            <h3 className="font-display text-xl text-parchment-100">
+            <p className="font-display text-xl text-parchment-100">
               Ali <span className="text-gold-400">Akarma</span>
-            </h3>
+            </p>
             <p className="font-mono text-xs text-parchment-400 mt-1 tracking-wide">
               {profile.title} · {profile.institution}
             </p>

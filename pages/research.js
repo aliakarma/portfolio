@@ -1,16 +1,21 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useState, useMemo, useDeferredValue, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Filter, BookOpen, ExternalLink, TrendingUp, FileText, Layers, ChevronDown, ChevronUp } from 'lucide-react'
+import { m, AnimatePresence } from 'framer-motion'
+import {
+  Filter, BookOpen, ExternalLink, TrendingUp, FileText,
+  Layers, ChevronDown, ChevronUp, Search, X
+} from 'lucide-react'
 import Meta from '../components/Meta'
 import PageTransition from '../components/PageTransition'
 import SectionReveal from '../components/SectionReveal'
 import PublicationCard from '../components/PublicationCard'
 import { profile } from '../data/profile'
 import { jsonLd } from '../lib/jsonld'
-import { publications, underReviewPublications, allPublications, byNewest, isFirstAuthor } from '../lib/publications'
+import { publications, underReviewPublications, allPublications, byNewest, isFirstAuthor, toIsoDate } from '../lib/publications'
 import { siteCounts, noteIdsByPaper } from '../lib/content'
+import { useScrollToHash } from '../lib/browser'
 
 const ALL_TAGS = [...new Set(allPublications.flatMap(p => p.tags))].sort()
 
@@ -20,28 +25,33 @@ export async function getStaticProps() {
 
 const normalize = (value) => String(value ?? '').trim().toLowerCase()
 
-const TYPE_FILTERS    = ['All', 'first_author', 'conference', 'journal', 'book_chapter']
-const STATUS_FILTERS  = ['All', 'published', 'accepted', 'under_review']
+const TYPE_FILTERS = ['All', 'first_author', 'conference', 'journal', 'book_chapter']
+const STATUS_FILTERS = ['All', 'published', 'accepted', 'under_review']
 
 const TYPE_LABELS = {
-  All:          'All Types',
+  All: 'All Types',
   first_author: 'First Author Papers',
-  conference:   'Conference',
-  journal:      'Journal',
+  conference: 'Conference',
+  journal: 'Journal',
   book_chapter: 'Book Chapter',
 }
 
 const STATUS_LABELS = {
-  All:          'All',
-  published:    'Published',
-  accepted:     'Accepted',
+  All: 'All',
+  published: 'Published',
+  accepted: 'Accepted',
   under_review: 'Under Review',
 }
 
+const firstSentence = (text) => {
+  if (!text) return undefined
+  const m = String(text).match(/^[^.!?]+[.!?]/)
+  return m ? m[0] : String(text).slice(0, 240)
+}
+
 /*
-  ScholarlyArticle structured data — makes each publication individually
-  machine-readable for Google Scholar, academic crawlers, and rich results.
-  Only published/accepted work is included to keep claims verifiable.
+  ScholarlyArticle structured data — concise per-paper metadata keeps <head> lean
+  while exposing every published/accepted work to academic crawlers.
 */
 const SCHOLARLY_JSONLD = {
   '@context': 'https://schema.org',
@@ -56,115 +66,161 @@ const SCHOLARLY_JSONLD = {
         '@type': 'ScholarlyArticle',
         headline: p.title,
         author: p.authorsStr.split(', ').map(name => ({ '@type': 'Person', name })),
-        datePublished: new Date(p.date).toISOString().slice(0, 10),
-        isPartOf: { '@type': p.type === 'journal' ? 'Periodical' : p.type === 'book_chapter' ? 'Book' : 'Event', name: p.venue },
+        datePublished: toIsoDate(p.date),
+        isPartOf: {
+          '@type': p.type === 'journal' ? 'Periodical' : p.type === 'book_chapter' ? 'Book' : 'Event',
+          name: p.venue,
+        },
         about: p.tags,
-        ...(p.abstract ? { abstract: p.abstract } : {}),
-        ...((p.doi || p.url) ? { sameAs: p.doi || p.url, url: p.doi || p.url } : {}),
+        ...(p.abstract ? { description: firstSentence(p.abstract) } : {}),
+        ...((p.url || p.doi) ? { sameAs: p.url || p.doi, url: p.url || p.doi } : {}),
       },
     })),
 }
 
 export default function Research({ counts: siteTotals, noteIds }) {
-  const [statusFilter, setStatusFilter] = useState('All')
-  const [typeFilter,   setTypeFilter]   = useState('All')
-  const [tagFilter,    setTagFilter]    = useState(null)
-  /* Responsive Fix: tags panel collapses on mobile to reduce filter height */
-  const [showTags,     setShowTags]     = useState(false)
+  const router = useRouter()
+  useScrollToHash(router)
+  const [statusOverride, setStatusOverride] = useState(undefined)
+  const [typeOverride, setTypeOverride] = useState(undefined)
+  const [tagOverride, setTagOverride] = useState(undefined)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [tagsExpanded, setTagsExpanded] = useState(undefined)
 
-  /* Deep link from the research graph and topic links: /research/?tag=AI%20V%26V */
+  /* Clear local overrides whenever route query updates from external links (e.g. ResearchGraph) */
   useEffect(() => {
-    const tag = new URLSearchParams(window.location.search).get('tag')
-    if (tag && ALL_TAGS.includes(tag)) {
-      setTagFilter(tag)
-      setShowTags(true)
+    const clear = () => {
+      setStatusOverride(undefined)
+      setTypeOverride(undefined)
+      setTagOverride(undefined)
     }
-  }, [])
+    router.events.on('routeChangeComplete', clear)
+    return () => router.events.off('routeChangeComplete', clear)
+  }, [router.events])
 
-  /*
-    INP: a filter click used to re-render every PublicationCard (and run
-    Framer's layout measurement for each) before the pressed button could
-    repaint — 150–370 ms per click at 4x CPU. The buttons read the live state;
-    the list reads these deferred copies, so the click paints immediately and
-    the list follows in an interruptible background render.
-  */
+  const urlStatus = router.isReady && STATUS_FILTERS.includes(router.query.status) ? router.query.status : 'All'
+  const urlType = router.isReady && TYPE_FILTERS.includes(router.query.type) ? router.query.type : 'All'
+  const urlTag = router.isReady && typeof router.query.tag === 'string' && ALL_TAGS.includes(router.query.tag)
+    ? router.query.tag
+    : null
+
+  const statusFilter = statusOverride !== undefined ? statusOverride : urlStatus
+  const typeFilter = typeOverride !== undefined ? typeOverride : urlType
+  const tagFilter = tagOverride !== undefined ? tagOverride : urlTag
+  const showTags = tagsExpanded !== undefined ? tagsExpanded : Boolean(tagFilter)
+
+  const syncQuery = (next) => {
+    const q = {}
+    if (next.status && next.status !== 'All') q.status = next.status
+    if (next.type && next.type !== 'All') q.type = next.type
+    if (next.tag) q.tag = next.tag
+    router.replace({ pathname: '/research/', query: q }, undefined, { shallow: true })
+  }
+
+  const selectStatus = (s) => {
+    setStatusOverride(s)
+    syncQuery({ status: s, type: typeFilter, tag: tagFilter })
+  }
+  const selectType = (t) => {
+    setTypeOverride(t)
+    syncQuery({ status: statusFilter, type: t, tag: tagFilter })
+  }
+  const selectTag = (tag) => {
+    const next = tag === tagFilter ? null : tag
+    setTagOverride(next)
+    if (next) setTagsExpanded(true)
+    syncQuery({ status: statusFilter, type: typeFilter, tag: next })
+  }
+  const clearAll = () => {
+    setStatusOverride('All')
+    setTypeOverride('All')
+    setTagOverride(null)
+    setSearchQuery('')
+    router.replace('/research/', undefined, { shallow: true })
+  }
+
   const deferredStatus = useDeferredValue(statusFilter)
-  const deferredType   = useDeferredValue(typeFilter)
-  const deferredTag    = useDeferredValue(tagFilter)
+  const deferredType = useDeferredValue(typeFilter)
+  const deferredTag = useDeferredValue(tagFilter)
+  const deferredSearch = useDeferredValue(searchQuery)
 
   const filtered = useMemo(() => {
-    const statusFilter = deferredStatus
-    const typeFilter   = deferredType
-    const tagFilter    = deferredTag
-    /*
-      'All' spans the full record, including manuscripts under review, so the
-      list agrees with the 'Total' stat card above it. The named status
-      filters draw only from the set they describe.
-    */
+    const sFilter = deferredStatus
+    const tFilter = deferredType
+    const gFilter = deferredTag
+    const needle = normalize(deferredSearch)
+
     const sourceList =
-      statusFilter === 'All'
+      sFilter === 'All'
         ? allPublications
-        : statusFilter === 'under_review'
-        ? underReviewPublications
-        : publications
+        : sFilter === 'under_review'
+          ? underReviewPublications
+          : publications
 
     return sourceList
       .filter(p => {
         const pStatus = normalize(p.status)
         const s =
-          statusFilter === 'All' ||
-          statusFilter === 'under_review' ||
-          pStatus === normalize(statusFilter)
-        /* First authorship comes from author order (plus coFirstAuthor), see lib/publications.js */
+          sFilter === 'All' ||
+          sFilter === 'under_review' ||
+          pStatus === normalize(sFilter)
         const t =
-          typeFilter === 'All'
+          tFilter === 'All'
             ? true
-            : typeFilter === 'first_author'
-            ? isFirstAuthor(p)
-            : normalize(p.type) === normalize(typeFilter)
-        const g = !tagFilter || p.tags.some(tag => normalize(tag) === normalize(tagFilter))
-        return s && t && g
+            : tFilter === 'first_author'
+              ? isFirstAuthor(p)
+              : normalize(p.type) === normalize(tFilter)
+        const g = !gFilter || p.tags.some(tag => normalize(tag) === normalize(gFilter))
+        const q =
+          !needle ||
+          normalize(p.title).includes(needle) ||
+          normalize(p.authorsStr).includes(needle) ||
+          normalize(p.venue).includes(needle) ||
+          normalize(p.venueShort).includes(needle) ||
+          normalize(p.abstract).includes(needle) ||
+          p.tags.some(tag => normalize(tag).includes(needle))
+        return s && t && g && q
       })
       .sort((a, b) => {
         const aIsReview = normalize(a.status) === 'under_review'
         const bIsReview = normalize(b.status) === 'under_review'
-
-        // Under-review papers always appear at the end of the list
         if (aIsReview && !bIsReview) return 1
         if (!aIsReview && bIsReview) return -1
-
         return byNewest(a, b)
       })
-  }, [deferredStatus, deferredType, deferredTag])
+  }, [deferredStatus, deferredType, deferredTag, deferredSearch])
 
-  /* Denominator for the "Showing X of Y" line — mirrors whichever set the
-     active status filter draws from, so the two numbers always agree. */
   const sourceTotal =
     deferredStatus === 'All'
       ? allPublications.length
       : deferredStatus === 'under_review'
-      ? underReviewPublications.length
-      : publications.length
+        ? underReviewPublications.length
+        : publications.length
 
   const counts = {
     published: publications.filter(p => p.status === 'published').length,
-    accepted:  publications.filter(p => p.status === 'accepted').length,
-    review:    underReviewPublications.length,
-    total:     allPublications.length,
+    accepted: publications.filter(p => p.status === 'accepted').length,
+    review: underReviewPublications.length,
+    total: allPublications.length,
   }
 
-  /* Memoized on the deferred result so the urgent render skips the list —
-     including its layout wrapper, whose re-render alone makes Framer
-     re-measure every card. */
+  const hasActiveFilters = statusFilter !== 'All' || typeFilter !== 'All' || Boolean(tagFilter) || Boolean(searchQuery)
+
   const publicationList = useMemo(() => (
-    <motion.div layout="position" className="space-y-4">
-      <AnimatePresence mode="popLayout">
-        {filtered.map((pub, i) => (
-          <PublicationCard key={pub.id} pub={pub} index={i} noteId={noteIds[pub.id] ?? null} />
-        ))}
-      </AnimatePresence>
-    </motion.div>
-  ), [filtered, noteIds])
+    <div className="space-y-4">
+      {filtered.map((pub, i) => (
+        <PublicationCard
+          key={pub.id}
+          pub={pub}
+          index={i}
+          noteId={noteIds[pub.id] ?? null}
+          onTagClick={selectTag}
+          activeTag={tagFilter}
+        />
+      ))}
+    </div>
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [filtered, noteIds, tagFilter])
 
   return (
     <>
@@ -198,7 +254,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
                 </h1>
                 <p className="font-body text-parchment-300 max-w-2xl mb-8">
                   {siteTotals.published} peer-reviewed publications and {siteTotals.underReview} manuscripts under review on agentic AI,
-                  trustworthy AI, AI verification and validation, and secure AI. Filter by status, type, or topic. Most papers
+                  trustworthy AI, AI verification and validation, and secure AI. Search or filter by status, type, or topic. Most papers
                   also have a plain-language{' '}
                   <Link href="/blog/" className="text-gold-400 hover:underline">research note</Link>.
                 </p>
@@ -210,16 +266,16 @@ export default function Research({ counts: siteTotals, noteIds }) {
             <SectionReveal>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10">
                 {[
-                  { icon: <FileText  size={16} />, value: counts.published, label: 'Published',    bg: 'bg-emerald-900/20 border-emerald-600/20' },
-                  { icon: <TrendingUp size={16}/>, value: counts.accepted,  label: 'Accepted',     bg: 'bg-sky-900/20 border-sky-600/20' },
-                  { icon: <Layers    size={16} />, value: counts.review,    label: 'Under Review', bg: 'bg-amber-900/20 border-amber-600/20' },
-                  { icon: <BookOpen  size={16} />, value: counts.total,     label: 'Total',        bg: 'bg-gold-900/20 border-gold-600/20' },
-                ].map(m => (
-                  <div key={m.label} className={`glass-card border p-3 sm:p-4 flex items-center gap-2 sm:gap-3 ${m.bg}`}>
-                    <div className="text-gold-400 flex-shrink-0" aria-hidden="true">{m.icon}</div>
+                  { icon: <FileText size={16} />, value: counts.published, label: 'Published', bg: 'bg-emerald-900/20 border-emerald-600/20' },
+                  { icon: <TrendingUp size={16} />, value: counts.accepted, label: 'Accepted', bg: 'bg-sky-900/20 border-sky-600/20' },
+                  { icon: <Layers size={16} />, value: counts.review, label: 'Under Review', bg: 'bg-amber-900/20 border-amber-600/20' },
+                  { icon: <BookOpen size={16} />, value: counts.total, label: 'Total', bg: 'bg-gold-900/20 border-gold-600/20' },
+                ].map(metric => (
+                  <div key={metric.label} className={`glass-card border p-3 sm:p-4 flex items-center gap-2 sm:gap-3 ${metric.bg}`}>
+                    <div className="text-gold-400 flex-shrink-0" aria-hidden="true">{metric.icon}</div>
                     <div className="min-w-0">
-                      <div className="font-display text-xl sm:text-2xl text-parchment-100">{m.value}</div>
-                      <div className="font-mono text-xs text-parchment-400 truncate">{m.label}</div>
+                      <div className="font-display text-xl sm:text-2xl text-parchment-100">{metric.value}</div>
+                      <div className="font-mono text-xs text-parchment-300/90 truncate">{metric.label}</div>
                     </div>
                   </div>
                 ))}
@@ -237,7 +293,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
               >
                 <BookOpen size={15} className="text-gold-400 flex-shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="font-mono text-xs text-parchment-400">Full citation metrics</p>
+                  <p className="font-mono text-xs text-parchment-300/90">Full citation metrics</p>
                   <p className="font-mono text-xs text-gold-400 flex items-center gap-1">
                     Google Scholar Profile <ExternalLink size={10} aria-hidden="true" />
                   </p>
@@ -252,29 +308,53 @@ export default function Research({ counts: siteTotals, noteIds }) {
                 role="search"
                 aria-label="Filter publications"
               >
-                <div className="flex items-center gap-2">
-                  <Filter size={13} className="text-gold-400" aria-hidden="true" />
-                  <span className="font-mono text-xs text-gold-400 tracking-widest uppercase">
-                    Filter Publications
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Filter size={13} className="text-gold-400" aria-hidden="true" />
+                    <span className="font-mono text-xs text-gold-400 tracking-widest uppercase">
+                      Search &amp; Filter
+                    </span>
+                  </div>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      className="font-mono text-xs text-gold-400 hover:text-gold-300 inline-flex items-center gap-1 min-h-[32px] px-2 border border-gold-500/30 rounded-sm"
+                    >
+                      <X size={11} aria-hidden="true" /> Clear all
+                    </button>
+                  )}
+                </div>
+
+                {/* KEYWORD SEARCH */}
+                <div className="relative">
+                  <label htmlFor="pub-search" className="sr-only">Search publications</label>
+                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-parchment-400" aria-hidden="true" />
+                  <input
+                    id="pub-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search title, author, venue, or keyword…"
+                    className="w-full bg-noir-800/80 border border-parchment-300/15 focus:border-gold-500/60 text-parchment-100 pl-10 pr-4 py-2.5 font-mono text-xs outline-none transition-colors placeholder-parchment-400/50 rounded-sm min-h-[40px]"
+                  />
                 </div>
 
                 {/* STATUS */}
                 <fieldset>
-                  <legend className="font-mono text-xs text-parchment-400/60 mb-2">Status</legend>
+                  <legend className="font-mono text-xs text-parchment-300/80 mb-2">Status</legend>
                   <div className="flex flex-wrap gap-2">
                     {STATUS_FILTERS.map(s => (
                       <button
                         type="button"
                         key={s}
-                        onClick={() => setStatusFilter(s)}
+                        onClick={() => selectStatus(s)}
                         aria-pressed={statusFilter === s}
                         aria-label={`Filter by status: ${STATUS_LABELS[s]}`}
-                        className={`font-mono text-xs px-3 py-1.5 border rounded-sm transition-all min-h-[36px] ${
-                          statusFilter === s
-                            ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
-                            : 'border-parchment-300/15 text-parchment-400 hover:border-gold-500/30'
-                        }`}
+                        className={`font-mono text-xs px-3 py-1.5 border rounded-sm transition-all min-h-[36px] ${statusFilter === s
+                          ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
+                          : 'border-parchment-300/20 text-parchment-300 hover:border-gold-500/30'
+                          }`}
                       >
                         {STATUS_LABELS[s]}
                       </button>
@@ -284,20 +364,19 @@ export default function Research({ counts: siteTotals, noteIds }) {
 
                 {/* TYPE */}
                 <fieldset>
-                  <legend className="font-mono text-xs text-parchment-400/60 mb-2">Type</legend>
+                  <legend className="font-mono text-xs text-parchment-300/80 mb-2">Type</legend>
                   <div className="flex flex-wrap gap-2">
                     {TYPE_FILTERS.map(t => (
                       <button
                         type="button"
                         key={t}
-                        onClick={() => setTypeFilter(t)}
+                        onClick={() => selectType(t)}
                         aria-pressed={typeFilter === t}
                         aria-label={`Filter by type: ${TYPE_LABELS[t]}`}
-                        className={`font-mono text-xs px-3 py-1.5 border rounded-sm transition-all min-h-[36px] ${
-                          typeFilter === t
-                            ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
-                            : 'border-parchment-300/15 text-parchment-400 hover:border-gold-500/30'
-                        }`}
+                        className={`font-mono text-xs px-3 py-1.5 border rounded-sm transition-all min-h-[36px] ${typeFilter === t
+                          ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
+                          : 'border-parchment-300/20 text-parchment-300 hover:border-gold-500/30'
+                          }`}
                       >
                         {TYPE_LABELS[t]}
                       </button>
@@ -305,29 +384,23 @@ export default function Research({ counts: siteTotals, noteIds }) {
                   </div>
                 </fieldset>
 
-                {/*
-                  Responsive Fix: tag filter collapses on mobile behind a toggle button.
-                  13+ tags wrapping to 6 lines would make the filter section taller than
-                  the viewport on small screens before the user sees any publications.
-                */}
+                {/* TOPIC */}
                 <fieldset>
-                  <legend className="font-mono text-xs text-parchment-400/60 mb-2">
+                  <legend className="font-mono text-xs text-parchment-300/80 mb-2">
                     Topic
-                    {tagFilter && (
-                      <span className="ml-2 text-gold-400">· {tagFilter}</span>
-                    )}
+                    {tagFilter && <span className="ml-2 text-gold-400">· {tagFilter}</span>}
                   </legend>
                   <button
                     type="button"
-                    onClick={() => setShowTags(!showTags)}
+                    onClick={() => setTagsExpanded(!showTags)}
                     aria-expanded={showTags}
                     aria-controls="tag-filter-panel"
-                    className="flex items-center gap-2 w-full text-left"
+                    className="flex items-center gap-2 w-full text-left min-h-[36px]"
                   >
-                    <span className="font-mono text-xs text-parchment-400/80 cursor-pointer select-none">
+                    <span className="font-mono text-xs text-parchment-300 select-none">
                       {showTags ? 'Hide topics' : 'Show topics'}
                     </span>
-                    <span className="ml-auto text-parchment-400/60">
+                    <span className="ml-auto text-parchment-400">
                       {showTags
                         ? <ChevronUp size={12} aria-hidden="true" />
                         : <ChevronDown size={12} aria-hidden="true" />
@@ -337,7 +410,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
 
                   <AnimatePresence>
                     {showTags && (
-                      <motion.div
+                      <m.div
                         id="tag-filter-panel"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
@@ -348,13 +421,12 @@ export default function Research({ counts: siteTotals, noteIds }) {
                         <div className="flex flex-wrap gap-2 mt-3">
                           <button
                             type="button"
-                            onClick={() => setTagFilter(null)}
+                            onClick={() => selectTag(null)}
                             aria-pressed={!tagFilter}
-                            className={`font-mono text-xs px-3 py-1 border rounded-sm transition-all min-h-[36px] ${
-                              !tagFilter
-                                ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
-                                : 'border-parchment-300/15 text-parchment-400 hover:border-gold-500/30'
-                            }`}
+                            className={`font-mono text-xs px-3 py-1 border rounded-sm transition-all min-h-[36px] ${!tagFilter
+                              ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
+                              : 'border-parchment-300/20 text-parchment-300 hover:border-gold-500/30'
+                              }`}
                           >
                             All
                           </button>
@@ -362,35 +434,37 @@ export default function Research({ counts: siteTotals, noteIds }) {
                             <button
                               type="button"
                               key={tag}
-                              onClick={() => setTagFilter(tag === tagFilter ? null : tag)}
+                              onClick={() => selectTag(tag)}
                               aria-pressed={tagFilter === tag}
-                              className={`font-mono text-xs px-3 py-1 border rounded-sm transition-all min-h-[36px] ${
-                                tagFilter === tag
-                                  ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
-                                  : 'border-parchment-300/15 text-parchment-400 hover:border-gold-500/30'
-                              }`}
+                              className={`font-mono text-xs px-3 py-1 border rounded-sm transition-all min-h-[36px] ${tagFilter === tag
+                                ? 'border-gold-500/60 bg-gold-500/15 text-gold-300'
+                                : 'border-parchment-300/20 text-parchment-300 hover:border-gold-500/30'
+                                }`}
                             >
                               {tag}
                             </button>
                           ))}
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </fieldset>
               </div>
             </SectionReveal>
 
-            {/* COUNT — Fix: full opacity for WCAG contrast compliance */}
-            <p className="font-mono text-xs text-parchment-400 mb-5" aria-live="polite" aria-atomic="true">
-              Showing <span className="text-gold-400 font-semibold">{filtered.length}</span> of {sourceTotal} {deferredStatus === 'under_review' ? 'manuscripts' : 'publications'}
-            </p>
+            {/* SECTION HEADING (keeps h1 -> h2 -> h3 document outline valid) + COUNT */}
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+              <h2 className="font-display text-2xl text-parchment-100">Publications</h2>
+              <p className="font-mono text-xs text-parchment-300" aria-live="polite" aria-atomic="true">
+                Showing <span className="text-gold-400 font-semibold">{filtered.length}</span> of {sourceTotal} {deferredStatus === 'under_review' ? 'manuscripts' : 'publications'}
+              </p>
+            </div>
 
             {/* LIST */}
             {publicationList}
 
             {filtered.length === 0 && (
-              <div className="text-center py-20 text-parchment-400 font-mono text-sm" role="status">
+              <div className="text-center py-20 text-parchment-300 font-mono text-sm" role="status">
                 No publications match the selected filters.
               </div>
             )}

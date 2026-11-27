@@ -1,7 +1,10 @@
 import Head from 'next/head'
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Mail, Github, Linkedin, BookOpen, Copy, Check, MapPin, MessageSquare, Link2 } from 'lucide-react'
+import { m } from 'framer-motion'
+import {
+  Mail, Github, Linkedin, BookOpen, Copy, Check,
+  MapPin, MessageSquare, Link2, GraduationCap
+} from 'lucide-react'
 import Meta from '../components/Meta'
 import PageTransition from '../components/PageTransition'
 import SectionReveal from '../components/SectionReveal'
@@ -9,6 +12,7 @@ import { profile } from '../data/profile'
 import { SITE_URL } from '../data/site'
 import { jsonLd } from '../lib/jsonld'
 import { siteCounts } from '../lib/content'
+import { copyText } from '../lib/browser'
 
 export async function getStaticProps() {
   return { props: { counts: siteCounts() } }
@@ -32,23 +36,11 @@ const CONTACT_JSONLD = {
   },
 }
 
-/* ─── Copy Email Button ─── */
-function CopyEmail() {
+function CopyEmailRow({ icon, label, value }) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2200)
-    } catch {
-      /* Fallback for browsers without clipboard API */
-      const el = document.createElement('textarea')
-      el.value = profile.email
-      document.body.appendChild(el)
-      el.select()
-      document.execCommand('copy')
-      document.body.removeChild(el)
+    if (await copyText(value)) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2200)
     }
@@ -56,17 +48,19 @@ function CopyEmail() {
 
   return (
     <div className="flex items-center gap-3 glass-card p-4">
-      <Mail size={18} className="text-gold-400 flex-shrink-0" aria-hidden="true" />
-      <span className="font-mono text-sm text-parchment-200 flex-1 min-w-0 truncate">
-        {profile.email}
-      </span>
+      <div className="text-gold-400 flex-shrink-0" aria-hidden="true">{icon}</div>
+      <div className="flex-1 min-w-0">
+        {label && <p className="font-mono text-[10px] text-parchment-400 uppercase tracking-wider">{label}</p>}
+        <p className="font-mono text-sm text-parchment-200 truncate">{value}</p>
+      </div>
       <button
+        type="button"
         onClick={handleCopy}
-        aria-label={copied ? 'Email address copied' : 'Copy email address to clipboard'}
-        className={`flex items-center gap-1.5 font-mono text-xs px-2 py-1 border transition-all min-h-[36px] flex-shrink-0 ${
+        aria-label={copied ? `${value} copied` : `Copy ${value} to clipboard`}
+        className={`flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 border transition-all min-h-[36px] flex-shrink-0 ${
           copied
             ? 'border-emerald-500/50 text-emerald-400'
-            : 'border-parchment-400/20 text-parchment-400 hover:border-gold-500/40 hover:text-gold-400'
+            : 'border-parchment-400/25 text-parchment-300 hover:border-gold-500/40 hover:text-gold-400'
         }`}
       >
         {copied
@@ -79,39 +73,69 @@ function CopyEmail() {
 }
 
 const socialLinks = [
-  { label: 'Google Scholar', sub: 'Academic publications',  icon: <BookOpen  size={20} />, href: profile.scholar,  color: 'text-blue-400'       },
-  { label: 'GitHub',         sub: '@aliakarma',             icon: <Github    size={20} />, href: profile.github,   color: 'text-parchment-200'   },
-  { label: 'LinkedIn',       sub: 'Professional network',   icon: <Linkedin  size={20} />, href: profile.linkedin, color: 'text-blue-400'        },
+  { label: 'Google Scholar', sub: 'Academic publications',  icon: <BookOpen  size={20} />, href: profile.scholar,  color: 'text-blue-400'      },
+  { label: 'GitHub',         sub: '@aliakarma',             icon: <Github    size={20} />, href: profile.github,   color: 'text-parchment-200' },
+  { label: 'LinkedIn',       sub: 'Professional network',   icon: <Linkedin  size={20} />, href: profile.linkedin, color: 'text-blue-400'      },
   ...(profile.orcid ? [
-    { label: 'ORCID',        sub: profile.orcid.split('/').pop(), icon: <Link2 size={20} />, href: profile.orcid,    color: 'text-emerald-400'     },
+    { label: 'ORCID',        sub: profile.orcid.split('/').pop(), icon: <Link2 size={20} />, href: profile.orcid, color: 'text-emerald-400' },
   ] : []),
 ]
 
-/* Shared input/textarea class */
-const inputClass = "w-full bg-noir-700 border border-noir-500 hover:border-gold-500/30 focus:border-gold-500/60 text-parchment-100 px-4 py-3 font-mono text-sm outline-none transition-colors placeholder-parchment-400/30 rounded-sm"
+const inputClass =
+  'w-full bg-noir-700 border border-noir-500 hover:border-gold-500/30 focus:border-gold-500/60 text-parchment-100 px-4 py-3 font-mono text-sm outline-none transition-colors placeholder-parchment-400/45 rounded-sm'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [copiedMsg, setCopiedMsg] = useState(false)
 
-  /*
-    This site is a static export with no backend, so the form composes a
-    prefilled email in the visitor's own mail client — it works everywhere
-    and never silently drops a message.
-  */
+  const validate = () => {
+    const next = {}
+    if (!form.name.trim()) next.name = 'Please enter your name.'
+    if (!form.email.trim()) next.email = 'Please enter your email address.'
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'Please enter a valid email address.'
+    if (!form.message.trim()) next.message = 'Please write a short message.'
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const buildDraft = () => {
+    const subject = form.subject.trim() || `Message from ${form.name.trim()} via aliakarma.codes`
+    const body = `${form.message.trim()}\n\n— ${form.name.trim()} (${form.email.trim()})`
+    return { subject, body }
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
-    const subject = form.subject || `Message from ${form.name} via aliakarma.codes`
-    const body = `${form.message}\n\n— ${form.name}${form.email ? ` (${form.email})` : ''}`
+    if (!validate()) return
+    const { subject, body } = buildDraft()
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     setSent(true)
     setTimeout(() => setSent(false), 6000)
   }
 
+  const handleCopyMessage = async () => {
+    if (!validate()) return
+    const { subject, body } = buildDraft()
+    const payload = `To: ${profile.email}\nSubject: ${subject}\n\n${body}`
+    if (await copyText(payload)) {
+      setCopiedMsg(true)
+      setTimeout(() => setCopiedMsg(false), 3000)
+    }
+  }
+
+  const updateField = (key) => (e) => {
+    setForm({ ...form, [key]: e.target.value })
+    if (errors[key]) setErrors({ ...errors, [key]: undefined })
+  }
+
   return (
     <>
-      <Meta 
-        title="Contact" 
+      <Meta
+        title="Contact"
         description={`Contact ${profile.name}. ${profile.collaboration}`}
       />
       <Head>
@@ -145,15 +169,18 @@ export default function Contact() {
               </div>
             </SectionReveal>
 
-            <div className="grid md:grid-cols-5 gap-8 md:gap-12">
+            <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
 
               {/* LEFT — contact info */}
-              <div className="md:col-span-2 space-y-8">
+              <div className="lg:col-span-2 space-y-8">
                 <SectionReveal>
                   <div>
                     <h2 className="font-display text-xl text-parchment-100 mb-4">Direct Contact</h2>
                     <div className="space-y-3">
-                      <CopyEmail />
+                      <CopyEmailRow icon={<Mail size={18} />} label="Primary" value={profile.email} />
+                      {profile.academicEmail && (
+                        <CopyEmailRow icon={<GraduationCap size={18} />} label="University" value={profile.academicEmail} />
+                      )}
                       <div className="flex items-center gap-3 glass-card p-4">
                         <MapPin size={18} className="text-gold-400 flex-shrink-0" aria-hidden="true" />
                         <span className="font-mono text-sm text-parchment-200">{profile.location}</span>
@@ -165,9 +192,9 @@ export default function Contact() {
                 <SectionReveal delay={0.1}>
                   <div>
                     <h2 className="font-display text-xl text-parchment-100 mb-4">Academic &amp; Social</h2>
-                    <div className="space-y-3">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
                       {socialLinks.map(link => (
-                        <motion.a
+                        <m.a
                           key={link.label}
                           href={link.href}
                           target="_blank"
@@ -181,9 +208,9 @@ export default function Contact() {
                           </div>
                           <div className="min-w-0">
                             <p className="font-mono text-sm text-parchment-100">{link.label}</p>
-                            <p className="font-mono text-xs text-parchment-400 truncate">{link.sub}</p>
+                            <p className="font-mono text-xs text-parchment-300/85 truncate">{link.sub}</p>
                           </div>
-                        </motion.a>
+                        </m.a>
                       ))}
                     </div>
                   </div>
@@ -204,7 +231,7 @@ export default function Contact() {
               </div>
 
               {/* RIGHT — contact form */}
-              <div className="md:col-span-3">
+              <div className="lg:col-span-3">
                 <SectionReveal delay={0.1}>
                   <div className="glass-card p-5 sm:p-8">
                     <div className="flex items-center gap-3 mb-6">
@@ -214,10 +241,9 @@ export default function Contact() {
 
                     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                       <div className="grid sm:grid-cols-2 gap-4">
-                        {/* Accessibility Fix: proper id + htmlFor linking on all fields */}
                         <div>
-                          <label htmlFor="contact-name" className="font-mono text-xs text-parchment-400 tracking-widest uppercase mb-2 block">
-                            Name <span className="text-gold-400/60">*</span>
+                          <label htmlFor="contact-name" className="font-mono text-xs text-parchment-300 tracking-widest uppercase mb-2 block">
+                            Name <span className="text-gold-400">*</span>
                           </label>
                           <input
                             id="contact-name"
@@ -225,15 +251,20 @@ export default function Contact() {
                             name="name"
                             placeholder="Your name"
                             value={form.name}
-                            onChange={e => setForm({ ...form, name: e.target.value })}
+                            onChange={updateField('name')}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={errors.name ? 'error-name' : undefined}
                             required
                             autoComplete="name"
-                            className={inputClass}
+                            className={`${inputClass} ${errors.name ? 'border-crimson-400' : ''}`}
                           />
+                          {errors.name && (
+                            <p id="error-name" role="alert" className="font-mono text-xs text-crimson-400 mt-1.5">{errors.name}</p>
+                          )}
                         </div>
                         <div>
-                          <label htmlFor="contact-email" className="font-mono text-xs text-parchment-400 tracking-widest uppercase mb-2 block">
-                            Email <span className="text-gold-400/60">*</span>
+                          <label htmlFor="contact-email" className="font-mono text-xs text-parchment-300 tracking-widest uppercase mb-2 block">
+                            Email <span className="text-gold-400">*</span>
                           </label>
                           <input
                             id="contact-email"
@@ -241,16 +272,21 @@ export default function Contact() {
                             name="email"
                             placeholder="your@email.com"
                             value={form.email}
-                            onChange={e => setForm({ ...form, email: e.target.value })}
+                            onChange={updateField('email')}
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={errors.email ? 'error-email' : undefined}
                             required
                             autoComplete="email"
-                            className={inputClass}
+                            className={`${inputClass} ${errors.email ? 'border-crimson-400' : ''}`}
                           />
+                          {errors.email && (
+                            <p id="error-email" role="alert" className="font-mono text-xs text-crimson-400 mt-1.5">{errors.email}</p>
+                          )}
                         </div>
                       </div>
 
                       <div>
-                        <label htmlFor="contact-subject" className="font-mono text-xs text-parchment-400 tracking-widest uppercase mb-2 block">
+                        <label htmlFor="contact-subject" className="font-mono text-xs text-parchment-300 tracking-widest uppercase mb-2 block">
                           Subject
                         </label>
                         <input
@@ -259,14 +295,14 @@ export default function Contact() {
                           name="subject"
                           placeholder="Research collaboration, question…"
                           value={form.subject}
-                          onChange={e => setForm({ ...form, subject: e.target.value })}
+                          onChange={updateField('subject')}
                           className={inputClass}
                         />
                       </div>
 
                       <div>
-                        <label htmlFor="contact-message" className="font-mono text-xs text-parchment-400 tracking-widest uppercase mb-2 block">
-                          Message <span className="text-gold-400/60">*</span>
+                        <label htmlFor="contact-message" className="font-mono text-xs text-parchment-300 tracking-widest uppercase mb-2 block">
+                          Message <span className="text-gold-400">*</span>
                         </label>
                         <textarea
                           id="contact-message"
@@ -274,35 +310,57 @@ export default function Contact() {
                           placeholder="Your message…"
                           rows={5}
                           value={form.message}
-                          onChange={e => setForm({ ...form, message: e.target.value })}
+                          onChange={updateField('message')}
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby={errors.message ? 'error-message' : undefined}
                           required
-                          className={`${inputClass} resize-none`}
+                          className={`${inputClass} resize-none ${errors.message ? 'border-crimson-400' : ''}`}
                         />
+                        {errors.message && (
+                          <p id="error-message" role="alert" className="font-mono text-xs text-crimson-400 mt-1.5">{errors.message}</p>
+                        )}
                       </div>
 
-                      <motion.button
-                        type="submit"
-                        whileHover={{ scale: 1.01 }}
-                        whileTap={{ scale: 0.99 }}
-                        className={`w-full py-4 font-mono text-xs tracking-widest uppercase font-bold transition-all flex items-center justify-center gap-2 min-h-[52px] shadow-lg ${
-                          sent
-                            ? 'bg-emerald-600 text-white shadow-emerald-500/20'
-                            : 'bg-gold-500 text-noir-900 hover:bg-gold-400 shadow-gold-500/20'
-                        }`}
-                      >
-                        {sent ? (
-                          <><Check size={16} aria-hidden="true" /> Opening your email app…</>
-                        ) : (
-                          'Send Message'
-                        )}
-                      </motion.button>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <m.button
+                          type="submit"
+                          whileHover={{ scale: 1.01 }}
+                          whileTap={{ scale: 0.99 }}
+                          className={`flex-1 py-4 font-mono text-xs tracking-widest uppercase font-bold transition-all flex items-center justify-center gap-2 min-h-[52px] shadow-lg ${
+                            sent
+                              ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                              : 'bg-gold-500 text-noir-900 hover:bg-gold-400 shadow-gold-500/20'
+                          }`}
+                        >
+                          {sent ? (
+                            <><Check size={16} aria-hidden="true" /> Opening your email app…</>
+                          ) : (
+                            'Send via Email App'
+                          )}
+                        </m.button>
 
-                      <p className="font-mono text-xs text-parchment-400/50 text-center" aria-live="polite">
+                        <button
+                          type="button"
+                          onClick={handleCopyMessage}
+                          className={`px-5 py-4 border font-mono text-xs tracking-widest uppercase transition-all flex items-center justify-center gap-2 min-h-[52px] ${
+                            copiedMsg
+                              ? 'border-emerald-500/60 text-emerald-400 bg-emerald-900/20'
+                              : 'border-gold-500/40 text-gold-400 hover:bg-gold-500/10'
+                          }`}
+                        >
+                          {copiedMsg
+                            ? <><Check size={14} aria-hidden="true" /> Message Copied</>
+                            : <><Copy size={14} aria-hidden="true" /> Copy Draft</>
+                          }
+                        </button>
+                      </div>
+
+                      <p className="font-mono text-xs text-parchment-300/80 text-center" aria-live="polite">
                         {sent
-                          ? <>If nothing opened, email me directly at{' '}
+                          ? <>If no mail app opened, use <strong>Copy Draft</strong> or email{' '}
                               <a href={`mailto:${profile.email}`} className="text-gold-400 underline">{profile.email}</a>.
                             </>
-                          : 'Opens in your email app · average response time: 24–48 hours.'}
+                          : 'Opens in your email app (or copy draft for webmail) · response time: 24–48 hours.'}
                       </p>
                     </form>
                   </div>

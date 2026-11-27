@@ -3,6 +3,9 @@ const nextConfig = {
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
+  env: {
+    NEXT_PUBLIC_BUILD_YEAR: String(new Date().getUTCFullYear()),
+  },
   /*
     Pin the workspace root. A stray package-lock.json in a parent directory
     made Turbopack infer that folder as the root and warn on every build.
