@@ -81,7 +81,7 @@ export default function ResearchGraph({ graph }) {
       const link = svg.append('g').selectAll('line')
         .data(edges)
         .join('line')
-        .attr('stroke', 'rgba(232,169,0,0.14)')
+        .style('stroke', 'rgb(var(--line) / 0.18)')
         .attr('stroke-width', d => 0.5 + strength(d) * 0.4)
 
       const TOOLTIP_W = 320
@@ -160,9 +160,9 @@ export default function ResearchGraph({ graph }) {
         .attr('dy', d => d.r + 17)
         .attr('font-family', 'var(--font-jetbrains), ui-monospace, monospace')
         .attr('font-size', '10.5px')
-        .attr('fill', 'rgba(237,229,208,0.92)')
+        .style('fill', 'rgb(var(--parchment-200) / 0.92)')
         .attr('paint-order', 'stroke')
-        .attr('stroke', '#0d0e1a')
+        .style('stroke', 'rgb(var(--noir-800))')
         .attr('stroke-width', 3.5)
         .attr('stroke-linejoin', 'round')
 
@@ -227,17 +227,17 @@ export default function ResearchGraph({ graph }) {
         {Object.entries(groupColors).map(([group, color]) => (
           <div key={group} className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />
-            <span className="font-mono text-[11px] text-parchment-300/80 capitalize">{group}</span>
+            <span className="font-mono text-xs text-parchment-300/80 capitalize">{group}</span>
           </div>
         ))}
-        <span className="font-mono text-[11px] text-parchment-400/80 ml-1">
+        <span className="font-mono text-xs text-parchment-400/80 ml-1">
           · {isTouch ? 'tap a node for details' : 'click a node to open its papers · drag to explore'}
         </span>
       </div>
 
       {/* The same themes as real links: keyboard, screen-reader and touch friendly */}
       <nav aria-label="Browse papers by theme" className="mt-3 pt-3 border-t border-gold-500/10">
-        <p className="font-mono text-[11px] text-parchment-300/85 mb-2">
+        <p className="font-mono text-xs text-parchment-300/85 mb-2">
           Built from {graph.paperCount} papers — select a theme to view matching papers:
         </p>
         <ul className="flex flex-wrap gap-1.5">
@@ -245,7 +245,7 @@ export default function ResearchGraph({ graph }) {
             <li key={n.id}>
               <Link
                 href={topicHref(n.id)}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 border border-parchment-300/20 rounded-sm text-parchment-200 hover:border-gold-500/40 hover:text-gold-300 transition-colors min-h-[34px] sm:min-h-[30px]"
+                className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 border border-parchment-300/20 rounded-sm text-parchment-200 hover:border-gold-500/40 hover:text-gold-300 transition-colors min-h-[34px] sm:min-h-[30px]"
               >
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: groupColors[n.group] }} aria-hidden="true" />
                 {n.id}

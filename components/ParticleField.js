@@ -74,7 +74,11 @@ export default function ParticleField() {
       })
     }
 
-    animId = requestAnimationFrame(draw)
+    /* Start only once the page is idle, so the decorative loop never competes
+       with first paint and hydration (Lighthouse counted it in blocking time). */
+    const startIdle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => { animId = requestAnimationFrame(draw) }, { timeout: 2000 })
+      : window.setTimeout(() => { animId = requestAnimationFrame(draw) }, 2000)
 
     /*
       Performance Fix: debounced resize handler prevents rapid canvas resets
@@ -107,6 +111,8 @@ export default function ParticleField() {
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(startIdle)
+      clearTimeout(startIdle)
       cancelAnimationFrame(animId)
       clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)

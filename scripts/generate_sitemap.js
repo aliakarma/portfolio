@@ -5,26 +5,9 @@
 */
 const fs = require('fs')
 const path = require('path')
-const vm = require('vm')
+const { ROOT, loadDataExports } = require('./loadData')
 
-const ROOT = path.join(__dirname, '..')
 const SITE_URL = 'https://aliakarma.codes'
-
-function loadDataExports(relPath, extraGlobals = {}) {
-  const fullPath = path.join(ROOT, relPath)
-  const raw = fs.readFileSync(fullPath, 'utf8')
-    .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*;?\s*$/gm, '')
-    .replace(/export\s+const\s+/g, 'const ')
-    .replace(/export\s+default\s+/g, 'const _default = ')
-  const names = [...raw.matchAll(/(?:^|\n)const\s+(\w+)\s*=/g)].map(m => m[1])
-  const mod = { exports: {} }
-  vm.runInNewContext(`${raw}\nmodule.exports = { ${names.join(', ')} };`, {
-    module: mod,
-    exports: mod.exports,
-    ...extraGlobals,
-  })
-  return mod.exports
-}
 
 const ROUTE_META = {
   '/':          { changefreq: 'daily',  priority: '1.0' },
@@ -66,6 +49,8 @@ const { underReviewPublications } = loadDataExports('data/underReview.js')
 const { projects } = loadDataExports('data/projects.js')
 const { blogPosts } = loadDataExports('data/blog.js')
 const { newsEvents } = loadDataExports('data/news.js')
+// Same slug rules as the site (lib/slug.js), so sitemap URLs match /research/<slug>/ pages.
+const { paperSlug } = loadDataExports('lib/slug.js')
 
 const allDates = [
   ...publications.map(p => toIsoDate(p.date)),
@@ -77,11 +62,19 @@ const allDates = [
 
 const lastmod = allDates.at(-1) || new Date().toISOString().slice(0, 10)
 
-const routes = PAGES.map(p => ({
-  path: p.href,
-  changefreq: ROUTE_META[p.href]?.changefreq || 'weekly',
-  priority: ROUTE_META[p.href]?.priority || '0.80',
-}))
+const routes = [
+  ...PAGES.map(p => ({
+    path: p.href,
+    changefreq: ROUTE_META[p.href]?.changefreq || 'weekly',
+    priority: ROUTE_META[p.href]?.priority || '0.80',
+  })),
+  { path: '/demos/vnvspec/', changefreq: 'monthly', priority: '0.80' },
+  ...[...publications, ...underReviewPublications].map(p => ({
+    path: `/research/${paperSlug(p)}/`,
+    changefreq: 'monthly',
+    priority: p.status === 'under_review' ? '0.60' : '0.75',
+  })),
+]
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -102,7 +95,7 @@ const llmsTxt = `# ${profile.name} — ${profile.headline}
 
 > Official website and academic portfolio: ${SITE_URL}/
 
-${profile.name} is an ${profile.title} at the ${profile.institution} and Research Intern at the AI V&V Lab, KFUPM. ${profile.thesis}
+${profile.name} is an ${profile.title} at the ${profile.institution} and Research Intern at the AI V&V Lab, KFUPM. ${profile.researchVisionLead}
 
 ## Core Sections & Canonical URLs
 

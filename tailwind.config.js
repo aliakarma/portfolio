@@ -1,3 +1,30 @@
+const plugin = require('tailwindcss/plugin')
+const palette = require('tailwindcss/colors')
+
+/*
+  Accent colours (status badges, tag chips) are pale shades tuned for the dark
+  theme. In light mode (html.light) each pale text shade maps to the 700 shade
+  of its hue, dark tints to the 100 shade, and borders to a soft 600, so every
+  existing class stays readable without a light: variant on each element.
+*/
+const ACCENT_HUES = ['emerald', 'sky', 'amber', 'green', 'red', 'rose', 'violet', 'teal', 'lime',
+  'indigo', 'blue', 'cyan', 'purple', 'pink', 'orange', 'gray', 'fuchsia', 'yellow']
+const rgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgb(${n >> 16} ${(n >> 8) & 255} ${n & 255} / ${a})`
+}
+const lightModeAccents = plugin(({ addBase }) => {
+  const rules = {}
+  for (const h of ACCENT_HUES) {
+    rules[`html.light .text-${h}-300, html.light .text-${h}-400`] = { color: palette[h][700] }
+    rules[`html.light [class*="bg-${h}-900"]`] = { backgroundColor: rgba(palette[h][100], 0.85) }
+    rules[`html.light [class*="border-${h}-"]`] = { borderColor: rgba(palette[h][600], 0.35) }
+  }
+  rules['html.light .text-crimson-400'] = { color: '#b42323' }
+  rules['html.light [class*="bg-white/"]'] = { backgroundColor: 'rgb(0 0 0 / 0.03)' }
+  addBase(rules)
+})
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -9,26 +36,27 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Theme colours are CSS variables (styles/globals.css) so light mode can swap them.
         noir: {
-          900: '#08080f',
-          800: '#0d0d18',
-          700: '#12121f',
-          600: '#1a1a2e',
-          500: '#242438',
+          900: 'rgb(var(--noir-900) / <alpha-value>)',
+          800: 'rgb(var(--noir-800) / <alpha-value>)',
+          700: 'rgb(var(--noir-700) / <alpha-value>)',
+          600: 'rgb(var(--noir-600) / <alpha-value>)',
+          500: 'rgb(var(--noir-500) / <alpha-value>)',
         },
         gold: {
-          100: '#fef9e7',
-          200: '#fdeebf',
-          300: '#f9d77e',
-          400: '#f4c040',
-          500: '#e8a900',
-          600: '#c98a00',
+          100: 'rgb(var(--gold-100) / <alpha-value>)',
+          200: 'rgb(var(--gold-200) / <alpha-value>)',
+          300: 'rgb(var(--gold-300) / <alpha-value>)',
+          400: 'rgb(var(--gold-400) / <alpha-value>)',
+          500: 'rgb(var(--gold-500) / <alpha-value>)',
+          600: 'rgb(var(--gold-600) / <alpha-value>)',
         },
         parchment: {
-          100: '#f7f2e8',
-          200: '#ede5d0',
-          300: '#d9cdb5',
-          400: '#bfb09a',
+          100: 'rgb(var(--parchment-100) / <alpha-value>)',
+          200: 'rgb(var(--parchment-200) / <alpha-value>)',
+          300: 'rgb(var(--parchment-300) / <alpha-value>)',
+          400: 'rgb(var(--parchment-400) / <alpha-value>)',
         },
         crimson: {
           400: '#e05c5c',
@@ -74,7 +102,7 @@ module.exports = {
         'radial-gold':  'radial-gradient(ellipse at center, rgba(232,169,0,0.15) 0%, transparent 70%)',
       },
       fontSize: {
-        'xs':   ['clamp(0.7rem, 2vw, 0.75rem)', { lineHeight: '1.5' }],
+        'xs':   ['0.75rem', { lineHeight: '1.5' }], // 12px floor: smaller failed Lighthouse's legible-text check on phones
         'sm':   ['clamp(0.8rem, 2.5vw, 0.875rem)', { lineHeight: '1.5' }],
         'base': ['clamp(0.9rem, 3vw, 1rem)', { lineHeight: '1.6' }],
         'lg':   ['clamp(1.1rem, 4vw, 1.25rem)', { lineHeight: '1.5' }],
@@ -89,5 +117,5 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [lightModeAccents],
 }

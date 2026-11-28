@@ -2,7 +2,7 @@
 
 > Official website and academic portfolio: https://aliakarma.codes/
 
-Ali Akarma is an AI Researcher at the Islamic University of Madinah and Research Intern at the AI V&V Lab, KFUPM. undefined
+Ali Akarma is an AI Researcher at the Islamic University of Madinah and Research Intern at the AI V&V Lab, KFUPM. Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed.
 
 ## Core Sections & Canonical URLs
 

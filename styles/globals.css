@@ -7,6 +7,66 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ================= THEME ================= */
+/*
+  Colours are "R G B" channel triplets so Tailwind's opacity modifiers work
+  (tailwind.config.js reads them as rgb(var(--x) / <alpha-value>)).
+  Dark is the default; html.light (set by public/theme-init.js and the navbar
+  toggle) swaps in warm paper and ink. Gold darkens in light mode to keep
+  ≥4.5:1 contrast for gold text and for light text on gold buttons.
+*/
+@layer base {
+  :root {
+    color-scheme: dark;
+    --noir-900: 8 8 15;
+    --noir-800: 13 13 24;
+    --noir-700: 18 18 31;
+    --noir-600: 26 26 46;
+    --noir-500: 36 36 56;
+    --parchment-100: 247 242 232;
+    --parchment-200: 237 229 208;
+    --parchment-300: 217 205 181;
+    --parchment-400: 191 176 154;
+    --gold-100: 254 249 231;
+    --gold-200: 253 238 191;
+    --gold-300: 249 215 126;
+    --gold-400: 244 192 64;
+    --gold-500: 232 169 0;
+    --gold-600: 201 138 0;
+    --card: 26 26 46;
+    --card-alpha: 0.7;
+    --line: 232 169 0;
+    --chart-published: #10b981;
+    --chart-accepted: #0ea5e9;
+    --chart-review: #d97706;
+  }
+
+  html.light {
+    color-scheme: light;
+    --noir-900: 250 247 240;
+    --noir-800: 244 239 228;
+    --noir-700: 236 229 214;
+    --noir-600: 255 255 255;
+    --noir-500: 226 218 198;
+    --parchment-100: 24 20 34;
+    --parchment-200: 42 36 52;
+    --parchment-300: 74 66 86;
+    --parchment-400: 107 98 117;
+    --gold-100: 77 53 0;
+    --gold-200: 107 74 0;
+    --gold-300: 122 84 0;
+    --gold-400: 138 95 0;
+    --gold-500: 150 104 0;
+    --gold-600: 120 83 0;
+    --card: 255 255 255;
+    --card-alpha: 0.78;
+    --line: 176 125 0;
+    --chart-published: #059669;
+    --chart-accepted: #0284c7;
+    --chart-review: #b45309;
+  }
+}
+
 /* ================= BASE RESETS ================= */
 @layer base {
   *,
@@ -23,8 +83,8 @@
   }
 
   body {
-    background-color: #08080f;
-    color: #ede5d0;
+    background-color: rgb(var(--noir-900));
+    color: rgb(var(--parchment-200));
     font-family: var(--font-sans), system-ui, sans-serif;
     overflow-x: hidden;
     overflow-wrap: break-word;
@@ -64,20 +124,20 @@
   width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: #08080f;
+  background: rgb(var(--noir-900));
 }
 ::-webkit-scrollbar-thumb {
-  background: #e8a900;
+  background: rgb(var(--gold-500));
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f4c040;
+  background: rgb(var(--gold-400));
 }
 
 /* ================= SELECTION ================= */
 ::selection {
-  background: rgba(232, 169, 0, 0.3);
-  color: #fef9e7;
+  background: rgb(var(--line) / 0.3);
+  color: rgb(var(--parchment-100));
 }
 
 /* ================= NOISE OVERLAY ================= */
@@ -98,14 +158,14 @@
 
 /* ================= TEXT STYLES ================= */
 .gold-text {
-  background: linear-gradient(135deg, #f4c040 0%, #e8a900 50%, #f4c040 100%);
+  background: linear-gradient(135deg, rgb(var(--gold-400)) 0%, rgb(var(--gold-500)) 50%, rgb(var(--gold-400)) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .gold-shimmer {
-  background: linear-gradient(90deg, #e8a900 0%, #f4c040 25%, #fdeebf 50%, #f4c040 75%, #e8a900 100%);
+  background: linear-gradient(90deg, rgb(var(--gold-500)) 0%, rgb(var(--gold-400)) 25%, rgb(var(--gold-200)) 50%, rgb(var(--gold-400)) 75%, rgb(var(--gold-500)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -120,65 +180,49 @@
     /* background-image, not the `background` shorthand: the shorthand resets
        background-clip to border-box, which painted a solid gold block over
        the name instead of gradient text for reduced-motion users. */
-    background-image: linear-gradient(135deg, #f4c040 0%, #e8a900 50%, #f4c040 100%);
+    background-image: linear-gradient(135deg, rgb(var(--gold-400)) 0%, rgb(var(--gold-500)) 50%, rgb(var(--gold-400)) 100%);
     background-size: auto;
   }
 }
 
 /* ================= GLASS CARD ================= */
 .glass-card {
-  background: #1a1a2e; /* Fallback for older browsers */
-  background: rgba(26, 26, 46, 0.7);
+  background: rgb(var(--card) / var(--card-alpha));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(232, 169, 0, 0.15);
+  border: 1px solid rgb(var(--line) / 0.15);
   transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Responsive Fix: hover effects only on pointer devices — prevents stuck hover on touch */
 @media (hover: hover) and (pointer: fine) {
   .glass-card:hover {
-    border-color: rgba(232, 169, 0, 0.4);
-    background: rgba(26, 26, 46, 0.85);
-    box-shadow: 0 8px 32px rgba(232, 169, 0, 0.12);
+    border-color: rgb(var(--line) / 0.4);
+    background: rgb(var(--card) / 0.9);
+    box-shadow: 0 8px 32px rgb(var(--line) / 0.12);
   }
+}
 
-  /* Hide native pointer only while desktop custom arrow cursor is active */
-  html.custom-cursor-active,
-  html.custom-cursor-active * {
-    cursor: none !important;
-  }
-
-  html.custom-cursor-active input[type="text"],
-  html.custom-cursor-active input[type="email"],
-  html.custom-cursor-active input[type="search"],
-  html.custom-cursor-active input[type="url"],
-  html.custom-cursor-active input[type="tel"],
-  html.custom-cursor-active input[type="password"],
-  html.custom-cursor-active input[type="number"],
-  html.custom-cursor-active textarea,
-  html.custom-cursor-active select,
-  html.custom-cursor-active [contenteditable="true"] {
-    cursor: text !important;
-  }
+html.light .glass-card {
+  box-shadow: 0 1px 2px rgb(24 20 34 / 0.04), 0 4px 16px rgb(24 20 34 / 0.04);
 }
 
 /* ================= DIVIDER ================= */
 .section-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(232, 169, 0, 0.4), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--line) / 0.4), transparent);
 }
 
 /* ================= TAG BADGE ================= */
 .tag-badge {
   font-family: var(--font-jetbrains);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.05em;
   padding: 2px 8px;
   border-radius: 2px;
-  background: rgba(232, 169, 0, 0.1);
-  border: 1px solid rgba(232, 169, 0, 0.2);
-  color: #f4c040;
+  background: rgb(var(--line) / 0.1);
+  border: 1px solid rgb(var(--line) / 0.2);
+  color: rgb(var(--gold-400));
   /* Responsive Fix: prevent tag badges from overflowing their container */
   white-space: nowrap;
   flex-shrink: 0;
@@ -195,7 +239,7 @@
   top: 0;
   height: 100%;
   width: 2px;
-  background: linear-gradient(180deg, #e8a900, transparent);
+  background: linear-gradient(180deg, rgb(var(--gold-500)), transparent);
   border-radius: 1px 0 0 1px;
 }
 
@@ -212,7 +256,7 @@
   left: 0;
   width: 0;
   height: 1px;
-  background: rgba(232, 169, 0, 0.6);
+  background: rgb(var(--line) / 0.6);
   transition: width 0.2s ease;
 }
 
@@ -224,7 +268,7 @@
 
 .nav-active::after {
   width: 100%;
-  background: rgba(232, 169, 0, 1);
+  background: rgb(var(--gold-500));
 }
 
 /* ================= TYPOGRAPHY ================= */
@@ -255,7 +299,7 @@
 /* ================= FOCUS STYLES ================= */
 /* Ensure keyboard-navigable elements have visible focus outlines */
 :focus-visible {
-  outline: 2px solid rgba(232, 169, 0, 0.8);
+  outline: 2px solid rgb(var(--gold-500) / 0.8);
   outline-offset: 2px;
 }
 
@@ -279,8 +323,8 @@ main:focus {
   left: 0.5rem;
   z-index: 200;
   padding: 0.75rem 1.25rem;
-  background: #e8a900;
-  color: #08080f;
+  background: rgb(var(--gold-500));
+  color: rgb(var(--noir-900));
   font-family: var(--font-jetbrains);
   font-size: 0.75rem;
   font-weight: 700;

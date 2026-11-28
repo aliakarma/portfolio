@@ -53,7 +53,7 @@ export default function Footer() {
 
           <div className="font-mono text-xs text-parchment-400 text-center md:text-right">
             <p>© {year} Ali Akarma</p>
-            <p className="mt-1 opacity-60">Next.js · TailwindCSS · Framer Motion</p>
+            <p className="mt-1">Next.js · TailwindCSS · Framer Motion</p>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export default function Footer() {
         </nav>
 
         <div className="section-divider mt-4" />
-        <p className="text-center font-mono text-xs text-parchment-400/60 mt-4">{profile.location}</p>
+        <p className="text-center font-mono text-xs text-parchment-400 mt-4">{profile.location}</p>
       </div>
     </footer>
   )

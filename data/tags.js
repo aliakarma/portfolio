@@ -16,6 +16,7 @@ export const TAGS = {
   'Secure AI':         'text-red-300 border-red-500/25 bg-red-900/20',
   'AI Safety':         'text-rose-300 border-rose-500/25 bg-rose-900/20',
   'AI Governance':     'text-teal-300 border-teal-500/25 bg-teal-900/20',
+  'Safe Autonomy':     'text-fuchsia-300 border-fuchsia-500/25 bg-fuchsia-900/20',
 
   // Methods
   'LLMs':                   'text-blue-300 border-blue-500/25 bg-blue-900/20',

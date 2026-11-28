@@ -50,7 +50,7 @@ function CopyEmailRow({ icon, label, value }) {
     <div className="flex items-center gap-3 glass-card p-4">
       <div className="text-gold-400 flex-shrink-0" aria-hidden="true">{icon}</div>
       <div className="flex-1 min-w-0">
-        {label && <p className="font-mono text-[10px] text-parchment-400 uppercase tracking-wider">{label}</p>}
+        {label && <p className="font-mono text-xs text-parchment-400 uppercase tracking-wider">{label}</p>}
         <p className="font-mono text-sm text-parchment-200 truncate">{value}</p>
       </div>
       <button

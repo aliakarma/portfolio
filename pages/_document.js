@@ -21,6 +21,10 @@ export default function Document() {
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content="#08080f" />
+        {/* Blocking on purpose: applies the saved light/dark theme before first paint.
+            External file because the CSP in vercel.json forbids inline scripts. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
 
         <script
           type="application/ld+json"

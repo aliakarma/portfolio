@@ -12,10 +12,11 @@ import SectionReveal from '../components/SectionReveal'
 import { profile } from '../data/profile'
 import Meta from '../components/Meta'
 import AuthorHighlight from '../components/AuthorHighlight'
+import { STATUS_STYLES } from '../components/PublicationCard'
 import ErrorBoundary from '../components/ErrorBoundary'
 import ExploreNext from '../components/ExploreNext'
-import { siteCounts, venuesByType, paperSummary, resolvedProjects, newsItems, researchGraph } from '../lib/content'
-import { publications, byNewest } from '../lib/publications'
+import { siteCounts, venuesByType, paperSummary, resolvedProjects, newsItems, researchGraph, findPublication } from '../lib/content'
+import { allPublications, isFirstAuthor } from '../lib/publications'
 import { blogPosts } from '../data/blog'
 import { usePrefersReducedMotion } from '../lib/browser'
 
@@ -89,20 +90,28 @@ export async function getStaticProps() {
       counts: siteCounts(),
       journalVenues: venuesByType('journal'),
       conferenceVenues: venuesByType('conference'),
-      recent: [...publications].sort(byNewest).slice(0, 3).map(paperSummary),
+      selected: profile.selectedPublications.map(({ id, why }) => {
+        const p = findPublication(id)
+        if (!p) throw new Error(`profile.selectedPublications: no paper with id ${id}`)
+        return { ...paperSummary(p), why, venue: p.venue, year: p.year, firstAuthor: isFirstAuthor(p) }
+      }),
       featuredProjects: resolvedProjects().filter(p => p.featured).slice(0, 3)
         .map(({ id, title, status, description, tags }) => ({ id, title, status, description, tags })),
       recentBlog: blogPosts.slice(0, 2)
         .map(({ id, title, category, readTime, excerpt }) => ({ id, title, category, readTime, excerpt })),
       recentNews: newsItems().slice(0, 3),
       graph: researchGraph(),
+      areaPaperCounts: Object.fromEntries(profile.researchInterests.map(a => {
+        const tag = a.tag || a.short
+        return [tag, allPublications.filter(p => p.tags.includes(tag)).length]
+      })),
     },
   }
 }
 
 export default function Home({
   counts, journalVenues, conferenceVenues,
-  recent, featuredProjects, recentBlog, recentNews, graph,
+  selected, featuredProjects, recentBlog, recentNews, graph, areaPaperCounts,
 }) {
   const compactStats = [
     {
@@ -407,9 +416,9 @@ export default function Home({
                     href={profile.scholar}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="View full metrics on Google Scholar (opens in new tab)"
                     className="glass-card p-4 block hover:border-gold-500/40 transition-all group"
                   >
+                    <span className="sr-only">Google Scholar profile (opens in new tab): </span>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2">
                         <BookOpen size={13} className="text-gold-400" aria-hidden="true" />
@@ -485,6 +494,9 @@ export default function Home({
                   <p className="font-body text-parchment-200 leading-relaxed text-base sm:text-[17px]">
                     {profile.researchVisionLead}
                   </p>
+                  <Link href="/about/#research-statement" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-400 hover:text-gold-300 mt-4">
+                    Read my research statement <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             </div>
@@ -492,20 +504,30 @@ export default function Home({
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {profile.researchInterests.map((area, i) => {
                 const Icon = AREA_ICONS[area.short] || Star
+                const tag = area.tag || area.short
+                const n = areaPaperCounts[tag] || 0
                 return (
-                  <div key={area.short} className="glass-card group relative p-6 flex flex-col overflow-hidden">
+                  <Link
+                    key={area.short}
+                    href={`/research/?tag=${encodeURIComponent(tag)}`}
+                    className="glass-card group relative p-6 flex flex-col overflow-hidden hover:-translate-y-0.5 transition-transform"
+                  >
                     <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-gold-500/0 via-gold-500/40 to-gold-500/0" aria-hidden="true" />
                     <div className="flex items-center justify-between mb-4">
                       <span className="w-10 h-10 rounded-full border border-gold-500/25 bg-gold-500/[0.07] flex items-center justify-center text-gold-400 group-hover:bg-gold-500/15 transition-colors" aria-hidden="true">
                         <Icon size={17} strokeWidth={1.75} />
                       </span>
-                      <span className="font-mono text-xs text-gold-500/50 tracking-widest" aria-hidden="true">
+                      <span className="font-mono text-xs text-gold-400/90 tracking-widest" aria-hidden="true">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                     </div>
                     <h3 className="font-display text-[1.4rem] text-parchment-100 leading-snug mb-2">{area.label}</h3>
-                    <p className="font-body text-[15px] text-parchment-300 leading-relaxed">{area.text}</p>
-                  </div>
+                    <p className="font-body text-[15px] text-parchment-300 leading-relaxed mb-5">{area.text}</p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gold-400 group-hover:text-gold-300">
+                      {n > 0 ? `${n} paper${n === 1 ? '' : 's'}` : 'Explore papers'}
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                    </span>
+                  </Link>
                 )
               })}
             </div>
@@ -532,7 +554,7 @@ export default function Home({
           </section>
         </SectionReveal>
 
-        {/* ═══ RECENT PUBLICATIONS ═══ */}
+        {/* ═══ SELECTED PUBLICATIONS ═══ */}
         <SectionReveal>
           <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="section-divider mb-12" />
@@ -540,9 +562,9 @@ export default function Home({
               <div>
                 <div className="flex items-center gap-4 mb-2">
                   <div className="w-8 h-px bg-gold-500/60" aria-hidden="true" />
-                  <span className="font-mono text-xs text-gold-400 tracking-widest uppercase">Latest Work</span>
+                  <span className="font-mono text-xs text-gold-400 tracking-widest uppercase">Key Work</span>
                 </div>
-                <h2 className="font-display text-3xl text-parchment-100">Recent Publications</h2>
+                <h2 className="font-display text-3xl text-parchment-100">Selected Publications</h2>
               </div>
               <Link
                 href="/research/"
@@ -552,57 +574,43 @@ export default function Home({
               </Link>
             </div>
 
-            <div className="space-y-4">
-              {recent.map((pub, i) => (
+            <div className="grid md:grid-cols-2 gap-5">
+              {selected.map((pub, i) => (
                 <m.div
                   key={pub.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 'some' }}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ delay: i * 0.08 }}
+                  className="h-full"
                 >
                   <Link
                     href={pub.href}
-                    className="block pub-card-accent glass-card p-5 pl-7 hover:border-gold-500/40 transition-all group"
+                    className="pub-card-accent glass-card group h-full flex flex-col p-6 pl-7 hover:border-gold-500/40"
                   >
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-start justify-between gap-3">
-                      <div className="w-full sm:flex-1 sm:min-w-0">
-                        <h3 className="font-display text-lg text-parchment-100 group-hover:text-gold-300 transition-colors mb-1 leading-snug">
-                          {pub.title}
-                        </h3>
-                        <p className="font-mono text-xs text-parchment-300/90 mb-2 leading-relaxed">
-                          <AuthorHighlight authors={pub.authorsStr} />
-                        </p>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap gap-1.5">
-                            {pub.tags.slice(0, 3).map(tag => (
-                              <span key={tag} className="tag-badge">{tag}</span>
-                            ))}
-                          </div>
-                          <span className="font-mono text-xs text-gold-400 group-hover:underline inline-flex items-center gap-1">
-                            View Paper <ArrowRight size={10} aria-hidden="true" />
-                          </span>
-                        </div>
-                      </div>
-                      <span className={`w-full sm:w-auto font-mono text-[11px] sm:text-xs px-2.5 py-1 border rounded-sm break-words ${pub.status === 'published' ? 'bg-emerald-900/40 text-emerald-300 border-emerald-600/30'
-                        : pub.status === 'accepted' ? 'bg-sky-900/40 text-sky-300 border-sky-600/30'
-                          : 'bg-amber-900/40 text-amber-300 border-amber-600/30'
-                        }`}>
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <span className={`font-mono text-xs px-2 py-0.5 border rounded-sm ${STATUS_STYLES[pub.status]}`}>
                         {pub.label}
                       </span>
+                      {pub.firstAuthor && (
+                        <span className="font-mono text-xs px-2 py-0.5 border rounded-sm border-gold-500/40 text-gold-300 bg-gold-500/10">
+                          First author
+                        </span>
+                      )}
                     </div>
+                    <h3 className="font-display text-xl text-parchment-100 group-hover:text-gold-300 transition-colors leading-snug mb-3">
+                      {pub.title}
+                    </h3>
+                    <p className="text-[15px] text-parchment-200 leading-relaxed mb-4">{pub.why}</p>
+                    <p className="text-[13px] text-parchment-300 leading-relaxed mb-5">
+                      <AuthorHighlight authors={pub.authorsStr} />
+                    </p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gold-400 group-hover:text-gold-300">
+                      Read paper <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                    </span>
                   </Link>
                 </m.div>
               ))}
-            </div>
-
-            <div className="mt-6 text-center">
-              <Link
-                href="/research/"
-                className="inline-flex items-center gap-2 font-mono text-xs text-gold-400 tracking-widest uppercase hover:text-gold-300 transition-colors min-h-[44px]"
-              >
-                View Full Publication Archive <ArrowRight size={12} aria-hidden="true" />
-              </Link>
             </div>
           </section>
         </SectionReveal>

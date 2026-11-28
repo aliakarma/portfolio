@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/generate_sitemap.js && next build --webpack && node scripts/postbuild.js",
+    "build": "node scripts/generate_sitemap.js && node scripts/generate_og.js && next build --webpack && node scripts/postbuild.js",
     "start": "next start",
     "export": "npm run build",
     "lint": "eslint .",
     "images": "node scripts/optimize_images.js",
     "scholar:update": "node scripts/update_scholar.js",
-    "scholar:manual": "node scripts/manual_update_scholar.js"
+    "scholar:manual": "node scripts/manual_update_scholar.js",
+    "og": "node scripts/generate_og.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

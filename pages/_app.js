@@ -7,7 +7,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ExploreNext from '../components/ExploreNext'
 import ParticleField from '../components/ParticleField'
-import CursorEffects from '../components/CursorEffects'
+import ScrollProgress from '../components/ScrollProgress'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
@@ -50,7 +50,7 @@ export default function App({ Component, pageProps, router }) {
             <a href="#main" className="skip-link">Skip to main content</a>
 
             <ParticleField />
-            <CursorEffects />
+            <ScrollProgress />
             <Navbar />
             <main id="main" tabIndex={-1}>
               <AnimatePresence mode="wait" initial={false}>

@@ -37,6 +37,8 @@ I work on this from three directions. Verification and validation: turning high-
 
   // `label` is the full name; `short` is used where space is tight;
   // `text` is the one-line description on the homepage research-area cards.
+  // Each card links to /research/?tag=<tag>; `tag` defaults to `short` and must
+  // match a paper tag in data/publications.js.
   researchInterests: [
     {
       label: "Agentic AI & Multi-Agent Systems", short: "Agentic AI",
@@ -62,6 +64,40 @@ I work on this from three directions. Verification and validation: turning high-
       label: "Safe Autonomy & Constrained Decision-Making", short: "Safe Autonomy",
       text: "Constrained multi-agent reinforcement learning that keeps autonomous policies within safety limits, including under distribution shift.",
     },
+  ],
+
+  // "Research Statement" on the About page (linked from the homepage).
+  // DRAFT built from the existing vision text and papers: edit it into your own words.
+  // `papers` are publication ids shown as evidence under each question.
+  researchStatement: {
+    intro: "Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed. So far I have approached this from three directions: making requirements machine-checkable and traceable to tests, measuring how agentic and federated systems can be attacked, and building human authorization into the agent's control loop rather than adding it afterwards.",
+    questions: [
+      {
+        q: "How do we specify and verify an agent whose behavior depends on tools, memory, and other agents?",
+        detail: "Requirements for a single model do not cover prompt security, tool authorization, memory leakage, or multi-agent coordination. I am extending machine-readable V&V specifications with typed controls for each of these, so that an agentic system can be checked against its requirements the way conventional software is checked against unit tests.",
+        papers: [101, 105],
+      },
+      {
+        q: "Do safety guarantees survive when the signals they rely on can be corrupted?",
+        detail: "Constrained learning and governance layers assume that cost reports, validators, and audit records are honest. My recent work shows how corrupted cost feedback biases constrained multi-agent RL, and bounds the residual risk when human authorization is enforced as a state-transition invariant. I want to make such guarantees hold under adversarial conditions, not only in expectation.",
+        papers: [109, 107, 10],
+      },
+      {
+        q: "How do we keep humans able to oversee systems that do more of the work?",
+        detail: "Oversight fails quietly when automation removes the practice people need to supervise it. I study allocation and authorization mechanisms that keep human proficiency and authority intact, with tamper-evident records of who approved each action and why.",
+        papers: [103, 18],
+      },
+    ],
+    closing: "I am looking for graduate research opportunities where I can pursue these questions, particularly in AI verification and validation, safe multi-agent systems, and secure agentic AI.",
+  },
+
+  // "Selected Publications" on the homepage, in display order. `id` is a paper id
+  // from data/publications.js; `why` is one line on what the paper contributes.
+  selectedPublications: [
+    { id: 101, why: "Introduces VNVSpec, an open-source framework that links high-level requirements to the low-level tests that run, producing traceable V&V evidence for AI-enabled systems." },
+    { id: 17, why: "Shows that federated-learning updates reveal which vehicle sent them with near-perfect accuracy, and measures the privacy–utility cost of a clip-then-noise defense." },
+    { id: 10, why: "Moves mandatory human authorization into a blockchain-enforced state-transition invariant for UAV wildfire monitoring, backed by formal assurances." },
+    { id: 14, why: "Maps the EU AI Act's four pillars to computable engineering metrics and governs fairness, privacy, transparency, and accountability in one lifecycle." },
   ],
 
   // Rotating line under the name in the homepage hero.

@@ -11,14 +11,22 @@ import SectionReveal from '../components/SectionReveal'
 import { profile } from '../data/profile'
 import { SITE_URL, PROFILE_IMAGE_URL } from '../data/site'
 import { jsonLd } from '../lib/jsonld'
-import { siteCounts, venuesByType } from '../lib/content'
+import { siteCounts, venuesByType, findPublication } from '../lib/content'
 import { pubHref } from '../lib/publications'
 
 export async function getStaticProps() {
-  return { props: { counts: siteCounts(), journals: venuesByType('journal') } }
+  // Short title + link for each paper cited in the research statement.
+  const statementPapers = Object.fromEntries(
+    profile.researchStatement.questions.flatMap(q => q.papers).map(id => {
+      const p = findPublication(id)
+      if (!p) throw new Error(`profile.researchStatement: no paper with id ${id}`)
+      return [id, { title: p.title.split(':')[0], href: pubHref(id) }]
+    }),
+  )
+  return { props: { counts: siteCounts(), journals: venuesByType('journal'), statementPapers } }
 }
 
-export default function About({ counts, journals }) {
+export default function About({ counts, journals, statementPapers }) {
   const socialLinks = [
     { icon: <Github   size={16} />, href: profile.github,            label: 'GitHub' },
     { icon: <Linkedin size={16} />, href: profile.linkedin,          label: 'LinkedIn' },
@@ -144,7 +152,7 @@ export default function About({ counts, journals }) {
                           href={profile.cv}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label="Download full academic CV (opens in new tab)"
+                          aria-label="Download CV (PDF) (opens in new tab)"
                           className="inline-flex items-center justify-center gap-2 w-full sm:w-auto lg:w-full px-5 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[44px]"
                         >
                           <FileText size={14} aria-hidden="true" /> Download CV (PDF)
@@ -217,6 +225,31 @@ export default function About({ counts, journals }) {
                   </div>
                 </SectionReveal>
 
+                <SectionReveal delay={0.12}>
+                  <section id="research-statement" aria-labelledby="statement-heading" className="scroll-mt-28">
+                    <h2 id="statement-heading" className="font-display text-2xl text-parchment-100 mb-4">Research Statement</h2>
+                    <p className="text-parchment-200 text-base leading-relaxed mb-6">{profile.researchStatement.intro}</p>
+                    <ol className="space-y-4 mb-6">
+                      {profile.researchStatement.questions.map((item, i) => (
+                        <li key={item.q} className="glass-card p-5 sm:p-6 pub-card-accent pl-6 sm:pl-7">
+                          <p className="font-mono text-xs text-gold-400 tracking-widest uppercase mb-2">Open question {i + 1}</p>
+                          <h3 className="font-display text-xl text-parchment-100 leading-snug mb-2">{item.q}</h3>
+                          <p className="text-[15px] text-parchment-300 leading-relaxed mb-3">{item.detail}</p>
+                          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                            <span className="text-parchment-400">Related work:</span>
+                            {item.papers.map(id => (
+                              <Link key={id} href={statementPapers[id].href} className="text-gold-400 hover:text-gold-300 hover:underline">
+                                {statementPapers[id].title}
+                              </Link>
+                            ))}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="text-parchment-200 text-base leading-relaxed">{profile.researchStatement.closing}</p>
+                  </section>
+                </SectionReveal>
+
                 <SectionReveal delay={0.15}>
                   <div>
                     <h2 className="font-display text-2xl text-parchment-100 mb-6">Education</h2>
@@ -252,7 +285,7 @@ export default function About({ counts, journals }) {
                         </ul>
                         {edu.thesisInterest && (
                           <div className="p-3 bg-gold-500/5 border border-gold-500/10 rounded-sm">
-                            <p className="font-mono text-[11px] text-gold-400 uppercase tracking-widest mb-1">Thesis Interest</p>
+                            <p className="font-mono text-xs text-gold-400 uppercase tracking-widest mb-1">Thesis Interest</p>
                             <p className="font-body text-sm text-parchment-200">{edu.thesisInterest}</p>
                           </div>
                         )}
@@ -382,7 +415,7 @@ export default function About({ counts, journals }) {
                               <h3 className="font-display text-base text-parchment-100 leading-snug mb-1">{award.title}</h3>
                               <p className="font-mono text-xs text-gold-400/90">{award.issuer}</p>
                               <p className="font-body text-xs text-parchment-300/90 mt-2 leading-relaxed">{award.description}</p>
-                              <p className="font-mono text-[11px] text-parchment-400/80 mt-2">{award.year}</p>
+                              <p className="font-mono text-xs text-parchment-400/80 mt-2">{award.year}</p>
                             </div>
                           </div>
                         </m.div>

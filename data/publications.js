@@ -262,7 +262,7 @@ export const publications = [
     date: "April 5, 2026",
     year: 2026,
     status: "accepted",
-    tags: ["Agentic AI", "AI Governance", "Secure AI", "Trustworthy AI", "AI Safety", "Blockchain", "Disaster Response"],
+    tags: ["Agentic AI", "AI Governance", "Secure AI", "Trustworthy AI", "AI Safety", "Blockchain", "Disaster Response", "AI V&V", "Safe Autonomy"],
     doi: "https://doi.org/10.48550/arXiv.2604.04265",
     pdf: "https://arxiv.org/pdf/2604.04265",
     code: "https://github.com/aliakarma/wildfire-governance-agentic-ai",
@@ -590,7 +590,7 @@ DOI = {10.3390/polym18212773}
     date: "November 26, 2026",
     year: 2026,
     status: "published",
-    tags: ["Agentic AI", "Robotics", "AI Safety", "Smart Cities", "AI Governance"],
+    tags: ["Agentic AI", "Robotics", "AI Safety", "Smart Cities", "AI Governance", "Safe Autonomy"],
     doi: "https://doi.org/10.3389/fnbot.2026.2033135",
     doiPending: true,
     url: "https://www.frontiersin.org/journals/neurorobotics/articles/10.3389/fnbot.2026.2033135/abstract",
@@ -614,6 +614,8 @@ DOI = {10.3390/polym18212773}
   },
   {
     id: 101,
+    slug: "vnvspec",
+    walkthrough: "/demos/vnvspec/", // interactive explainer page (pages/demos/vnvspec.js)
     title: "Integrating High-Level Requirements to Low-Level Tests with Machine-Readable V&V Specifications",
     authorsStr: "Mansur Arief, Nur Ahmad Khatim, Ali Akarma, Ahmad Alfan Alfian Irfan",
     venue: "2027 IEEE/SICE International Symposium on System Integration (SII 2027)",

@@ -5,6 +5,8 @@ import { m, AnimatePresence } from 'framer-motion'
 import { Menu, X, FileText } from 'lucide-react'
 import { PAGES as navLinks } from '../data/nav'
 import { profile } from '../data/profile'
+import CommandPalette from './CommandPalette'
+import ThemeToggle from './ThemeToggle'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -61,7 +63,7 @@ export default function Navbar() {
       >
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" aria-label="Go to home page">
+          <Link href="/">
             <m.div
               whileHover={{ scale: 1.03 }}
               className="flex items-center gap-3 cursor-pointer"
@@ -75,7 +77,7 @@ export default function Navbar() {
                     <source srcSet="/profile-384.webp" type="image/webp" />
                     <img
                       src="/profile-384.png"
-                      alt="Ali Akarma"
+                      alt=""
                       width={40}
                       height={40}
                       className="w-full h-full object-cover"
@@ -90,6 +92,7 @@ export default function Navbar() {
             </m.div>
           </Link>
 
+          <div className="flex items-center gap-1 lg:gap-3">
           {/* Desktop nav links */}
           <div className="hidden lg:flex items-center gap-1">
             <ul className="flex items-center gap-0.5 list-none">
@@ -121,6 +124,9 @@ export default function Navbar() {
             </a>
           </div>
 
+          <CommandPalette />
+          <ThemeToggle />
+
           {/* Mobile & tablet hamburger — min 44px touch target */}
           <button
             type="button"
@@ -132,6 +138,7 @@ export default function Navbar() {
           >
             {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
+          </div>
         </div>
       </nav>
 

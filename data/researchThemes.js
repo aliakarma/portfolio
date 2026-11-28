@@ -12,6 +12,7 @@ export const researchThemes = [
   { tag: 'AI V&V',         group: 'direction', description: 'Machine-checkable requirements, test traceability, and provable guarantees' },
   { tag: 'Secure AI',      group: 'direction', description: 'Attacks on AI systems and defenses against injection, tampering, and privacy leakage' },
   { tag: 'AI Governance',  group: 'direction', description: 'Human oversight, policy enforcement, and regulation-aligned controls' },
+  { tag: 'Safe Autonomy',  group: 'direction', description: 'Constrained and provably safe decision-making for autonomous agents and robots' },
   { tag: 'AI Safety',      group: 'direction', description: 'Constraints and failure-mode analysis that keep autonomous systems within safe bounds' },
 
   // Methods

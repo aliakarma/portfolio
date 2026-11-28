@@ -3,11 +3,20 @@ import { useRouter } from 'next/router'
 import { SITE_NAME, SITE_URL, OG_IMAGE_URL } from '../data/site'
 import { profile } from '../data/profile'
 import { jsonLd } from '../lib/jsonld'
+import { PAGES } from '../data/nav'
+
+/* Per-page share image drawn by scripts/generate_og.js (public/og/pages/<name>.png).
+   Pages outside data/nav.js (e.g. 404) keep the site-wide image. */
+const ogImageFor = (path) => {
+  const page = PAGES.find(p => p.href === path)
+  if (!page) return OG_IMAGE_URL
+  return `${SITE_URL}/og/pages/${path === '/' ? 'home' : path.replace(/\//g, '')}.png`
+}
 
 export default function Meta({
   title,
   description,
-  image = OG_IMAGE_URL,
+  image,
   type = 'website',
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
 }) {
@@ -16,6 +25,7 @@ export default function Meta({
   const asPath = (router?.asPath || '/').split('?')[0].split('#')[0]
   const canonicalPath = asPath === '/' ? '/' : (asPath.endsWith('/') ? asPath : `${asPath}/`)
   const canonical = `${SITE_URL}${canonicalPath}`
+  const ogImage = image || ogImageFor(canonicalPath)
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
 
   /* BreadcrumbList structured data for subpages — helps Google render
@@ -49,7 +59,7 @@ export default function Meta({
       <meta property="og:url" content={canonical} />
       <meta property="og:type" content={type} />
       <meta property="og:locale" content="en_US" />
-      <meta property="og:image" content={image} />
+      <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={`${profile.name}, ${profile.headline}`} />
@@ -59,7 +69,7 @@ export default function Meta({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={ogImage} />
       <meta name="twitter:image:alt" content={`${profile.name}, ${profile.headline}`} />
 
       {breadcrumbs && (

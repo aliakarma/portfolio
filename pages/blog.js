@@ -317,7 +317,7 @@ export default function Blog({ papers }) {
                                   href={fullSizeUrl(post.graphicalAbstract)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-mono text-[11px] text-gold-400 hover:underline flex items-center gap-1"
+                                  className="font-mono text-xs text-gold-400 hover:underline flex items-center gap-1"
                                 >
                                   <ExternalLink size={10} aria-hidden="true" /> Open in New Tab
                                 </a>
