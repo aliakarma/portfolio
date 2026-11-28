@@ -15,15 +15,11 @@
     "width": 1600,
     "height": 893
   },
-  "blockchain": {
-    "width": 1600,
-    "height": 893
-  },
   "aairm": {
     "width": 1600,
     "height": 857
   },
-  "climate-resilient-cities": {
+  "blockchain": {
     "width": 1600,
     "height": 893
   },
@@ -31,7 +27,7 @@
     "width": 1600,
     "height": 893
   },
-  "disabilities": {
+  "climate-resilient-cities": {
     "width": 1600,
     "height": 893
   },
@@ -39,7 +35,11 @@
     "width": 1600,
     "height": 893
   },
-  "fedagent-chain": {
+  "disabilities": {
+    "width": 1600,
+    "height": 893
+  },
+  "civicworkos": {
     "width": 1600,
     "height": 893
   },
@@ -47,7 +47,7 @@
     "width": 1600,
     "height": 893
   },
-  "finagent": {
+  "fedagent-chain": {
     "width": 1600,
     "height": 893
   },
@@ -55,15 +55,19 @@
     "width": 1600,
     "height": 893
   },
+  "finagent": {
+    "width": 1600,
+    "height": 893
+  },
   "inventory": {
     "width": 1600,
     "height": 893
   },
-  "traffic": {
+  "plfl": {
     "width": 1600,
     "height": 893
   },
-  "plfl": {
+  "traffic": {
     "width": 1600,
     "height": 893
   },
@@ -72,6 +76,10 @@
     "height": 893
   },
   "vnvspec": {
+    "width": 1600,
+    "height": 893
+  },
+  "trisovereign-zt": {
     "width": 1600,
     "height": 893
   },

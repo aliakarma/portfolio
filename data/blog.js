@@ -19,7 +19,7 @@ export const blogPosts = [
     implications: "In critical public infrastructure and mixed human–agent teams, optimizing dispatch strictly for short-term speed erodes long-term human resilience. CivicWorkOS formalizes proficiency maintenance as an auditable scheduling constraint—showing both the safety value of practice budgets and the real economic and staffing trade-offs municipalities must budget for.",
     tags: ["Agentic AI", "Robotics", "AI Safety", "Smart Cities", "AI Governance"],
     publicationId: 103,
-    graphicalAbstract: null,
+    graphicalAbstract: "civicworkos",
   },
   {
     id: 28,
@@ -39,7 +39,7 @@ export const blogPosts = [
     implications: "Highlights that securing multi-agent tool and robot pipelines requires cryptographic task-lineage attenuation enforced outside the language model's control plane—and demonstrates why rigorous interface-bypass testing and explicit negative results are essential when evaluating zero-trust agent infrastructure.",
     tags: ["Agentic AI", "AI Governance", "Trustworthy AI", "Secure AI", "Robotics"],
     publicationId: 105,
-    graphicalAbstract: null,
+    graphicalAbstract: "trisovereign-zt",
   },
   {
     id: 27,
