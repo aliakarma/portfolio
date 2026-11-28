@@ -37,7 +37,7 @@ module.exports = {
       },
       fontFamily: {
         display: ['var(--font-cormorant)', 'Georgia', 'serif'],
-        body:    ['var(--font-source)',    'Georgia', 'serif'],
+        body:    ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono:    ['var(--font-jetbrains)', 'Courier New', 'monospace'],
       },
       animation: {

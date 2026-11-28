@@ -1,5 +1,5 @@
 /*
-  Self-hosted fonts (--font-cormorant, --font-source, --font-jetbrains)
+  Self-hosted fonts (--font-cormorant, --font-sans, --font-jetbrains)
   are injected in pages/_app.js via next/font/google CSS variables.
 */
 
@@ -25,14 +25,22 @@
   body {
     background-color: #08080f;
     color: #ede5d0;
-    font-family: var(--font-source), Georgia, serif;
+    font-family: var(--font-sans), system-ui, sans-serif;
     overflow-x: hidden;
     overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
+  /* Cormorant's 400 weight is hairline-thin below ~28px on dark backgrounds;
+     500 keeps card and section titles crisp. Utility classes (font-light) still win. */
   h1, h2, h3, h4 {
     font-family: var(--font-cormorant), Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   img,
@@ -41,6 +49,13 @@
   svg {
     max-width: 100%;
     height: auto;
+  }
+}
+
+/* Same reason as headings: non-heading Cormorant text (stats, quotes, card titles). */
+@layer components {
+  .font-display {
+    font-weight: 500;
   }
 }
 

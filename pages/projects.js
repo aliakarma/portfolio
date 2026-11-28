@@ -229,7 +229,7 @@ export default function Projects({ projects }) {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
 
             <SectionReveal>
               <div className="mb-12">

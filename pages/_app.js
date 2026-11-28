@@ -2,7 +2,7 @@ import '../styles/globals.css'
 import Head from 'next/head'
 import { useEffect } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
-import { Cormorant_Garamond, Source_Serif_4, JetBrains_Mono } from 'next/font/google'
+import { Cormorant_Garamond, Inter, JetBrains_Mono } from 'next/font/google'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ExploreNext from '../components/ExploreNext'
@@ -18,23 +18,23 @@ const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
 })
 
-const sourceSerif = Source_Serif_4({
+const inter = Inter({
   subsets: ['latin'],
   style: ['normal', 'italic'],
   display: 'swap',
-  variable: '--font-source',
+  variable: '--font-sans',
 })
 
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
+  weight: ['300', '400', '500', '700'], // 700: buttons use font-bold; without it the browser fakes bold
   display: 'swap',
   variable: '--font-jetbrains',
 })
 
 export default function App({ Component, pageProps, router }) {
   useEffect(() => {
-    const classes = [cormorant.variable, sourceSerif.variable, jetbrains.variable]
+    const classes = [cormorant.variable, inter.variable, jetbrains.variable]
     document.documentElement.classList.add(...classes)
     return () => document.documentElement.classList.remove(...classes)
   }, [])
@@ -44,7 +44,7 @@ export default function App({ Component, pageProps, router }) {
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
-      <div className={`${cormorant.variable} ${sourceSerif.variable} ${jetbrains.variable} font-body`}>
+      <div className={`${cormorant.variable} ${inter.variable} ${jetbrains.variable} font-body`}>
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <a href="#main" className="skip-link">Skip to main content</a>

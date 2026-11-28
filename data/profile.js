@@ -25,9 +25,6 @@ export const profile = {
   // One sentence for meta descriptions and schema.org "description".
   summary: "AI researcher working on agentic AI, trustworthy AI, AI verification and validation (V&V), and secure AI.",
 
-  // Pull quote on the homepage.
-  thesis: "I study what it takes to trust an autonomous AI system: stating what it must and must not do, testing that it does so, and building the controls that stop it when it does not.",
-
   // Takes live counts so the numbers can never go stale.
   bio: ({ published, underReview }) =>
     `I build and test agentic AI systems that can be checked, secured, and held to account. My recent work covers machine-readable verification and validation (V&V) specifications, governance controls for multi-agent systems, and attacks on and defenses for the machine learning that autonomous systems depend on. I am a final-year Information Technology student at the Islamic University of Madinah and a research intern at KFUPM, with ${published} peer-reviewed publications and ${underReview} more manuscripts under review.`,
@@ -38,29 +35,33 @@ I work on this from three directions. Verification and validation: turning high-
 
   researchVisionLead: "Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed.",
 
-  researchPillars: [
+  // `label` is the full name; `short` is used where space is tight;
+  // `text` is the one-line description on the homepage research-area cards.
+  researchInterests: [
     {
-      title: "Verification & Validation",
+      label: "Agentic AI & Multi-Agent Systems", short: "Agentic AI",
+      text: "Multi-agent pipelines that plan and call tools inside restricted action spaces, with explicit policy checks at every step.",
+    },
+    {
+      label: "Trustworthy & Accountable AI", short: "Trustworthy AI",
+      text: "Making autonomous decisions traceable, with tamper-evident audit trails that record who acted, on what evidence, and why.",
+    },
+    {
+      label: "AI Verification & Validation (V&V)", short: "AI V&V",
       text: "Turning high-level requirements into machine-checkable specifications and linking them to the tests that run, as in VNVSpec.",
     },
     {
-      title: "Secure AI",
+      label: "Secure AI: Prompt Injection, Privacy & Adversarial Attacks", short: "Secure AI",
       text: "Measuring how agentic and federated systems leak data or can be manipulated, and testing defenses against those attacks.",
     },
     {
-      title: "Accountable Autonomy",
-      text: "Building human-authorization gates, tamper-evident audit trails, and constrained policies into the agent's control loop rather than adding them afterwards.",
+      label: "AI Governance & Human Oversight", short: "AI Governance",
+      text: "Building human-authorization gates and governance controls into the agent's control loop rather than adding them afterwards.",
     },
-  ],
-
-  // `label` is the full name; `short` is used where space is tight.
-  researchInterests: [
-    { label: "Agentic AI & Multi-Agent Systems",                        short: "Agentic AI" },
-    { label: "Trustworthy & Accountable AI",                            short: "Trustworthy AI" },
-    { label: "AI Verification & Validation (V&V)",                      short: "AI V&V" },
-    { label: "Secure AI: Prompt Injection, Privacy & Adversarial Attacks", short: "Secure AI" },
-    { label: "AI Governance & Human Oversight",                         short: "AI Governance" },
-    { label: "Safe Autonomy & Constrained Decision-Making",             short: "Safe Autonomy" },
+    {
+      label: "Safe Autonomy & Constrained Decision-Making", short: "Safe Autonomy",
+      text: "Constrained multi-agent reinforcement learning that keeps autonomous policies within safety limits, including under distribution shift.",
+    },
   ],
 
   // Rotating line under the name in the homepage hero.

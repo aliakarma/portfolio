@@ -2,7 +2,7 @@
 
 > Official website and academic portfolio: https://aliakarma.codes/
 
-Ali Akarma is an AI Researcher at the Islamic University of Madinah and Research Intern at the AI V&V Lab, KFUPM. I study what it takes to trust an autonomous AI system: stating what it must and must not do, testing that it does so, and building the controls that stop it when it does not.
+Ali Akarma is an AI Researcher at the Islamic University of Madinah and Research Intern at the AI V&V Lab, KFUPM. undefined
 
 ## Core Sections & Canonical URLs
 

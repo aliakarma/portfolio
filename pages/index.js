@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic'
 import { m } from 'framer-motion'
 import {
   Github, Linkedin, Mail, BookOpen, ArrowRight, FileText,
-  Star, Quote, Layers, Award, Code2, Clock, Link2
+  Star, Layers, Award, Code2, Clock, Link2,
+  Network, ShieldCheck, ListChecks, Lock, Scale, Gauge
 } from 'lucide-react'
 import PageTransition from '../components/PageTransition'
 import SectionReveal from '../components/SectionReveal'
@@ -64,6 +65,16 @@ function AnimatedCounter({ target, suffix = '' }) {
   return <span>{target}{suffix}</span>
 }
 
+// Keyed by researchInterests[].short in data/profile.js; unknown areas fall back to Star.
+const AREA_ICONS = {
+  'Agentic AI': Network,
+  'Trustworthy AI': ShieldCheck,
+  'AI V&V': ListChecks,
+  'Secure AI': Lock,
+  'AI Governance': Scale,
+  'Safe Autonomy': Gauge,
+}
+
 const socialLinks = [
   { icon: <BookOpen size={18} />, href: profile.scholar, label: 'Google Scholar Profile' },
   { icon: <Github size={18} />, href: profile.github, label: 'GitHub' },
@@ -104,7 +115,7 @@ export default function Home({
       icon: <Layers size={15} />,
       value: profile.researchInterests.length,
       label: 'Research Areas',
-      items: ['Agentic AI · AI V&V', 'Safe Autonomy'],
+      items: profile.researchInterests.map(i => i.short),
     },
   ]
 
@@ -153,8 +164,8 @@ export default function Home({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 w-full">
-            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pt-20 sm:pt-24 pb-12 w-full">
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:items-center">
 
               {/* Left column */}
               <div className="lg:col-span-7">
@@ -202,7 +213,7 @@ export default function Home({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.6 }}
-                  className="font-mono text-base md:text-lg text-parchment-200 mb-4 min-h-[28px]"
+                  className="font-display italic text-xl md:text-2xl text-parchment-200 mb-5 min-h-[32px]"
                 >
                   <span className="sr-only">{profile.heroLines[0]}</span>
                   <span aria-hidden="true">
@@ -217,30 +228,12 @@ export default function Home({
                   transition={{ delay: 0.7 }}
                   className="max-w-2xl mb-5"
                 >
-                  <p className="font-body text-parchment-200 text-base sm:text-[17px] leading-[1.7] sm:text-justify [hyphens:none]">
+                  <p className="font-body text-parchment-200 text-base sm:text-[17px] leading-[1.75] text-pretty">
                     {profile.bio(counts)}
                   </p>
-                  <Link href="/about/" className="text-gold-400 hover:underline inline-flex items-center gap-1 font-mono text-xs mt-2.5">
+                  <Link href="/about/" className="text-gold-400 hover:underline inline-flex items-center gap-1 font-mono text-xs tracking-wide mt-3">
                     Read background &rarr;
                   </Link>
-                </m.div>
-
-                {/* Core Research Thesis Card */}
-                <m.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.75 }}
-                  className="mb-6 max-w-2xl relative"
-                >
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-gold-500/40" aria-hidden="true" />
-                  <div className="glass-card p-4 sm:p-5 pl-6 border border-gold-500/15 bg-gold-500/[0.02]">
-                    <div className="flex gap-3">
-                      <Quote size={18} className="text-gold-400/60 flex-shrink-0 mt-1" aria-hidden="true" />
-                      <p className="font-display text-lg sm:text-xl text-parchment-100 italic leading-relaxed">
-                        {profile.thesis}
-                      </p>
-                    </div>
-                  </div>
                 </m.div>
 
                 {/* CTA buttons */}
@@ -252,20 +245,20 @@ export default function Home({
                 >
                   <Link
                     href="/research/"
-                    className="group flex items-center gap-2 px-5 sm:px-7 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[44px] shadow-lg shadow-gold-500/20"
+                    className="group flex items-center gap-2 px-5 sm:px-7 py-3 bg-gold-500 text-noir-900 font-body text-[13px] font-semibold tracking-[0.08em] uppercase hover:bg-gold-400 transition-all min-h-[44px] shadow-lg shadow-gold-500/20"
                   >
                     View Research
                     <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/projects/"
-                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-gold-500/40 text-gold-400 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-500/10 transition-all min-h-[44px]"
+                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-gold-500/40 text-gold-400 font-body text-[13px] font-semibold tracking-[0.08em] uppercase hover:bg-gold-500/10 transition-all min-h-[44px]"
                   >
                     Research Systems
                   </Link>
                   <Link
                     href="/contact/"
-                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-parchment-300/25 text-parchment-200 font-mono text-xs font-bold tracking-widest uppercase hover:border-gold-500/40 hover:text-gold-400 transition-all min-h-[44px]"
+                    className="flex items-center gap-2 px-4 sm:px-5 py-3 border border-parchment-300/25 text-parchment-200 font-body text-[13px] font-semibold tracking-[0.08em] uppercase hover:border-gold-500/40 hover:text-gold-400 transition-all min-h-[44px]"
                   >
                     Contact
                   </Link>
@@ -336,7 +329,7 @@ export default function Home({
                         </div>
                       </div>
                       <div className="h-px bg-gold-500/10" />
-                      <p className="font-body text-sm text-parchment-200 leading-relaxed italic">
+                      <p className="font-body text-sm text-parchment-300 leading-relaxed">
                         {profile.currentFocus.text}
                       </p>
                     </div>
@@ -360,16 +353,12 @@ export default function Home({
                             {stat.icon}
                           </span>
                         </div>
-                        <div className="font-mono text-xs text-parchment-100 font-medium">{stat.label}</div>
-                        <p className="font-mono text-xs text-parchment-300 leading-relaxed mt-1">
-                          {stat.items.map((item, idx) => (
-                            <span key={item}>
-                              <span className="whitespace-nowrap">
-                                {item}{idx < stat.items.length - 1 ? '\u00A0·' : ''}
-                              </span>{' '}
-                            </span>
+                        <div className="font-mono text-xs text-parchment-100 font-medium uppercase tracking-wider mt-1">{stat.label}</div>
+                        <ul className="flex flex-wrap gap-1.5 mt-2.5">
+                          {stat.items.map(item => (
+                            <li key={item} className="font-body text-xs text-parchment-200 px-2 py-0.5 border border-parchment-300/15 bg-white/[0.03] whitespace-nowrap">{item}</li>
                           ))}
-                        </p>
+                        </ul>
                       </m.div>
                     ))}
 
@@ -390,7 +379,7 @@ export default function Home({
                               <span className="font-display text-2xl text-gold-400 leading-none">
                                 <AnimatedCounter target={card.value} />
                               </span>
-                              <span className="font-mono text-xs text-parchment-100 font-medium group-hover:text-gold-300 transition-colors">
+                              <span className="font-mono text-xs text-parchment-100 font-medium uppercase tracking-wider group-hover:text-gold-300 transition-colors">
                                 {card.label}
                               </span>
                             </div>
@@ -398,15 +387,16 @@ export default function Home({
                               {card.icon}
                             </span>
                           </div>
-                          <p className="font-mono text-xs text-parchment-200 leading-relaxed">
-                            {card.venues.map((venue, idx) => (
-                              <span key={venue}>
-                                <span className="whitespace-nowrap">
-                                  {venue}{idx < card.venues.length - 1 ? '\u00A0·' : ''}
-                                </span>{' '}
-                              </span>
+                          <ul className="flex flex-wrap gap-2 mt-3">
+                            {card.venues.map(venue => (
+                              <li
+                                key={venue}
+                                className="font-body text-[13px] text-parchment-200 px-2.5 py-1 border border-parchment-300/15 bg-white/[0.03] whitespace-nowrap"
+                              >
+                                {venue}
+                              </li>
                             ))}
-                          </p>
+                          </ul>
                         </Link>
                       </m.div>
                     ))}
@@ -473,10 +463,10 @@ export default function Home({
 
         {/* ═══ RESEARCH VISION ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-14 sm:py-16">
             <div className="section-divider mb-12" />
 
-            <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start mb-6">
+            <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start mb-10">
               <div className="lg:col-span-4">
                 <div className="flex items-center gap-4 mb-3">
                   <div className="w-8 h-px bg-gold-500/60" aria-hidden="true" />
@@ -499,36 +489,32 @@ export default function Home({
               </div>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-4 mb-6">
-              {profile.researchPillars.map((pillar) => (
-                <div key={pillar.title} className="glass-card p-5 border border-gold-500/15 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-display text-xl text-gold-300 mb-2">{pillar.title}</h3>
-                    <p className="font-body text-sm sm:text-[15px] text-parchment-200 leading-relaxed">
-                      {pillar.text}
-                    </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {profile.researchInterests.map((area, i) => {
+                const Icon = AREA_ICONS[area.short] || Star
+                return (
+                  <div key={area.short} className="glass-card group relative p-6 flex flex-col overflow-hidden">
+                    <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-gold-500/0 via-gold-500/40 to-gold-500/0" aria-hidden="true" />
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="w-10 h-10 rounded-full border border-gold-500/25 bg-gold-500/[0.07] flex items-center justify-center text-gold-400 group-hover:bg-gold-500/15 transition-colors" aria-hidden="true">
+                        <Icon size={17} strokeWidth={1.75} />
+                      </span>
+                      <span className="font-mono text-xs text-gold-500/50 tracking-widest" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-[1.4rem] text-parchment-100 leading-snug mb-2">{area.label}</h3>
+                    <p className="font-body text-[15px] text-parchment-300 leading-relaxed">{area.text}</p>
                   </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {profile.researchInterests.map(({ label: interest }) => (
-                <span
-                  key={interest}
-                  className="flex items-center gap-1.5 px-3 py-1.5 glass-card border border-gold-500/15"
-                >
-                  <Star size={9} className="text-gold-400 flex-shrink-0" fill="currentColor" aria-hidden="true" />
-                  <span className="font-mono text-xs text-parchment-200">{interest}</span>
-                </span>
-              ))}
+                )
+              })}
             </div>
           </section>
         </SectionReveal>
 
         {/* ═══ RESEARCH GRAPH ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-16">
             <div className="section-divider mb-10" />
             <div className="flex items-center gap-4 mb-2">
               <div className="w-8 h-px bg-gold-500/60" aria-hidden="true" />
@@ -548,7 +534,7 @@ export default function Home({
 
         {/* ═══ RECENT PUBLICATIONS ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="section-divider mb-12" />
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
               <div>
@@ -623,7 +609,7 @@ export default function Home({
 
         {/* ═══ FEATURED RESEARCH SYSTEMS ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="section-divider mb-12" />
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
               <div>
@@ -699,7 +685,7 @@ export default function Home({
 
         {/* ═══ RESEARCH NOTES PREVIEW ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="section-divider mb-12" />
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
               <div>
@@ -759,7 +745,7 @@ export default function Home({
 
         {/* ═══ RECENT NEWS & MILESTONES ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="section-divider mb-12" />
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
               <div>
@@ -796,7 +782,7 @@ export default function Home({
 
         {/* ═══ COLLABORATION CTA BANNER ═══ */}
         <SectionReveal>
-          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <section className="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 pb-20">
             <div className="glass-card p-8 sm:p-12 border border-gold-500/25 bg-gold-500/[0.03] text-center relative overflow-hidden">
               <div className="max-w-2xl mx-auto">
                 <div className="inline-flex items-center gap-2 px-3 py-1 border border-gold-500/30 bg-gold-500/10 rounded-sm mb-4">
@@ -812,13 +798,13 @@ export default function Home({
                 <div className="flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/contact/"
-                    className="px-8 py-3 bg-gold-500 text-noir-900 font-mono text-xs font-bold tracking-widest uppercase hover:bg-gold-400 transition-all min-h-[44px] shadow-lg shadow-gold-500/20"
+                    className="px-8 py-3 bg-gold-500 text-noir-900 font-body text-[13px] font-semibold tracking-[0.08em] uppercase hover:bg-gold-400 transition-all min-h-[44px] shadow-lg shadow-gold-500/20"
                   >
                     Get In Touch
                   </Link>
                   <Link
                     href="/about/"
-                    className="px-6 py-3 border border-gold-500/40 text-gold-400 font-mono text-xs tracking-widest uppercase hover:bg-gold-500/10 transition-all min-h-[44px]"
+                    className="px-6 py-3 border border-gold-500/40 text-gold-400 font-body text-[13px] font-semibold tracking-[0.08em] uppercase hover:bg-gold-500/10 transition-all min-h-[44px]"
                   >
                     About The Researcher
                   </Link>
