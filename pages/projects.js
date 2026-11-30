@@ -87,7 +87,7 @@ function ProjectModal({ project, onClose }) {
           </div>
           <div className="min-w-0">
             <h2 className="font-display text-2xl sm:text-3xl text-parchment-100 leading-tight mb-1">{project.title}</h2>
-            <span className={`font-mono text-xs tracking-widest uppercase px-2 py-0.5 border rounded-sm inline-block ${project.status === 'Published' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' : 'border-gold-500/30 text-gold-400 bg-gold-500/5'
+            <span className={`font-mono text-[11px] tracking-widest uppercase px-2 py-0.5 border rounded-sm inline-block ${project.status === 'Published' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' : 'border-gold-500/30 text-gold-400 bg-gold-500/5'
               }`}>
               {project.status}
             </span>
@@ -97,27 +97,27 @@ function ProjectModal({ project, onClose }) {
         <div className="grid md:grid-cols-3 gap-8">
           <div className="md:col-span-2 space-y-8">
             <div>
-              <p className="font-mono text-xs text-gold-400 tracking-[0.2em] uppercase mb-3">Overview</p>
+              <p className="font-mono text-[11px] text-gold-400 tracking-[0.2em] uppercase mb-3">Overview</p>
               <p className="font-body text-parchment-200 text-base leading-relaxed">{project.description}</p>
             </div>
 
             {project.problem && (
               <div>
-                <p className="font-mono text-xs text-gold-400 tracking-[0.2em] uppercase mb-3">The Problem</p>
+                <p className="font-mono text-[11px] text-gold-400 tracking-[0.2em] uppercase mb-3">The Problem</p>
                 <p className="font-body text-parchment-300 text-sm leading-relaxed">{project.problem}</p>
               </div>
             )}
 
             {project.approach && (
               <div>
-                <p className="font-mono text-xs text-gold-400 tracking-[0.2em] uppercase mb-3">Technical Approach</p>
+                <p className="font-mono text-[11px] text-gold-400 tracking-[0.2em] uppercase mb-3">Technical Approach</p>
                 <p className="font-body text-parchment-300 text-sm leading-relaxed">{project.approach}</p>
               </div>
             )}
 
             {project.results && (
               <div>
-                <p className="font-mono text-xs text-gold-400 tracking-[0.2em] uppercase mb-3">Key Results</p>
+                <p className="font-mono text-[11px] text-gold-400 tracking-[0.2em] uppercase mb-3">Key Results</p>
                 <p className="font-body text-parchment-300 text-sm leading-relaxed">{project.results}</p>
               </div>
             )}
@@ -125,21 +125,21 @@ function ProjectModal({ project, onClose }) {
 
           <div className="space-y-8">
             <div>
-              <p className="font-mono text-xs text-gold-400 tracking-[0.2em] uppercase mb-4">Technologies</p>
+              <p className="font-mono text-[11px] text-gold-400 tracking-[0.2em] uppercase mb-4">Technologies</p>
               <div className="flex flex-wrap gap-2">
                 {project.technologies.map(tech => (
-                  <span key={tech} className="tag-badge text-xs">{tech}</span>
+                  <span key={tech} className="tag-badge text-[11px]">{tech}</span>
                 ))}
               </div>
             </div>
 
             {linkedPaper && (
               <div className="p-4 border border-gold-500/20 bg-gold-500/5 rounded-sm">
-                <p className="font-mono text-xs text-gold-400/90 tracking-widest uppercase mb-3">Paper · {project.status}</p>
+                <p className="font-mono text-[11px] text-gold-400/90 tracking-widest uppercase mb-3">Paper · {project.status}</p>
                 <p className="font-display text-sm text-parchment-100 leading-snug mb-3">{linkedPaper.title}</p>
                 <Link
                   href={linkedPaper.href}
-                  className="font-mono text-xs text-gold-400 hover:underline flex items-center gap-1"
+                  className="font-mono text-[11px] text-gold-400 hover:underline flex items-center gap-1"
                 >
                   View in publications <ArrowRight size={10} aria-hidden="true" />
                 </Link>
@@ -152,7 +152,7 @@ function ProjectModal({ project, onClose }) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-3 border border-gold-500/40 text-gold-400 font-mono text-xs tracking-widest uppercase hover:bg-gold-500/10 transition-all"
+                  className="flex items-center justify-center gap-2 w-full py-3 border border-gold-500/40 text-gold-400 font-mono text-[11px] tracking-widest uppercase hover:bg-gold-500/10 transition-all"
                 >
                   <Github size={14} aria-hidden="true" /> View Source
                 </a>
@@ -162,7 +162,7 @@ function ProjectModal({ project, onClose }) {
                   href={project.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-gold-500 text-noir-900 font-mono text-xs tracking-widest uppercase hover:bg-gold-400 transition-all font-bold"
+                  className="flex items-center justify-center gap-2 w-full py-3 bg-gold-500 text-noir-900 font-mono text-[11px] tracking-widest uppercase hover:bg-gold-400 transition-all font-bold"
                 >
                   <ExternalLink size={14} aria-hidden="true" /> Live Demo
                 </a>
@@ -229,7 +229,7 @@ export default function Projects({ projects }) {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
             <SectionReveal>
               <div className="mb-12">
