@@ -11,6 +11,7 @@ import Meta from '../components/Meta'
 import PageTransition from '../components/PageTransition'
 import SectionReveal from '../components/SectionReveal'
 import PublicationCard from '../components/PublicationCard'
+import PublicationCharts from '../components/PublicationCharts'
 import { profile } from '../data/profile'
 import { jsonLd } from '../lib/jsonld'
 import { publications, underReviewPublications, allPublications, byNewest, isFirstAuthor, toIsoDate } from '../lib/publications'
@@ -237,7 +238,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
 
             {/* HEADER */}
             <SectionReveal>
@@ -256,7 +257,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
                   {siteTotals.published} peer-reviewed publications and {siteTotals.underReview} manuscripts under review on agentic AI,
                   trustworthy AI, AI verification and validation, and secure AI. Search or filter by status, type, or topic. Most papers
                   also have a plain-language{' '}
-                  <Link href="/blog/" className="text-gold-400 hover:underline">research note</Link>.
+                  <Link href="/blog/" className="text-gold-400 underline underline-offset-2 decoration-gold-500/50 hover:decoration-gold-400">research note</Link>.
                 </p>
                 <div className="section-divider" />
               </div>
@@ -288,17 +289,21 @@ export default function Research({ counts: siteTotals, noteIds }) {
                 href={profile.scholar}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="View full citation metrics on Google Scholar (opens in new tab)"
                 className="inline-flex items-center gap-3 mb-10 p-4 glass-card border-gold-500/20 hover:border-gold-500/40 transition-all"
               >
                 <BookOpen size={15} className="text-gold-400 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-mono text-xs text-parchment-300/90">Full citation metrics</p>
                   <p className="font-mono text-xs text-gold-400 flex items-center gap-1">
-                    Google Scholar Profile <ExternalLink size={10} aria-hidden="true" />
+                    Google Scholar Profile <span className="sr-only">(opens in new tab)</span><ExternalLink size={10} aria-hidden="true" />
                   </p>
                 </div>
               </a>
+            </SectionReveal>
+
+            {/* CHARTS */}
+            <SectionReveal>
+              <PublicationCharts pubs={allPublications} activeTag={tagFilter} onTagClick={selectTag} />
             </SectionReveal>
 
             {/* FILTERS */}

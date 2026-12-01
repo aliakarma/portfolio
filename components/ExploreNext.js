@@ -13,7 +13,7 @@ export default function ExploreNext({ current = '/', counts, heading = 'Keep exp
   const pages = PAGES.filter(p => p.href !== '/' && norm(p.href) !== norm(current))
 
   return (
-    <section aria-labelledby="explore-heading" className={`relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 ${className}`}>
+    <section aria-labelledby="explore-heading" className={`relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 ${className}`}>
       <div className="flex items-center gap-4 mb-6">
         <div className="w-8 h-px bg-gold-500/60" aria-hidden="true" />
         <h2 id="explore-heading" className="font-mono text-xs text-gold-400 tracking-widest uppercase">{heading}</h2>

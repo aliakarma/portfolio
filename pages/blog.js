@@ -120,7 +120,7 @@ export default function Blog({ papers }) {
 
       <PageTransition>
         <div className="min-h-screen pt-28 pb-24">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
 
             <SectionReveal>
               <div className="mb-12">
@@ -317,7 +317,7 @@ export default function Blog({ papers }) {
                                   href={fullSizeUrl(post.graphicalAbstract)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-mono text-[11px] text-gold-400 hover:underline flex items-center gap-1"
+                                  className="font-mono text-xs text-gold-400 hover:underline flex items-center gap-1"
                                 >
                                   <ExternalLink size={10} aria-hidden="true" /> Open in New Tab
                                 </a>

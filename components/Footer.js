@@ -7,16 +7,16 @@ export default function Footer() {
   const year = process.env.NEXT_PUBLIC_BUILD_YEAR || '2026'
 
   const socialLinks = [
-    { icon: <BookOpen size={18} />, href: profile.scholar, label: 'Google Scholar Profile' },
-    { icon: <Github size={18} />, href: profile.github, label: 'GitHub' },
+    { icon: <BookOpen size={18} />, href: profile.scholar,  label: 'Google Scholar Profile' },
+    { icon: <Github   size={18} />, href: profile.github,   label: 'GitHub' },
     { icon: <Linkedin size={18} />, href: profile.linkedin, label: 'LinkedIn' },
-    { icon: <Mail size={18} />, href: '/contact/', label: 'Contact' },
+    { icon: <Mail     size={18} />, href: '/contact/',          label: 'Contact' },
     ...(profile.orcid ? [{ icon: <Link2 size={18} />, href: profile.orcid, label: 'ORCID Profile' }] : []),
   ]
 
   return (
     <footer className="border-t border-gold-500/10 mt-24">
-      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
 
           <div className="text-center md:text-left">
@@ -53,7 +53,7 @@ export default function Footer() {
 
           <div className="font-mono text-xs text-parchment-400 text-center md:text-right">
             <p>© {year} Ali Akarma</p>
-            <p className="mt-1 opacity-60">Next.js · TailwindCSS · Framer Motion</p>
+            <p className="mt-1">Next.js · TailwindCSS · Framer Motion</p>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export default function Footer() {
         </nav>
 
         <div className="section-divider mt-4" />
-        <p className="text-center font-mono text-xs text-parchment-400/60 mt-4">{profile.location}</p>
+        <p className="text-center font-mono text-xs text-parchment-400 mt-4">{profile.location}</p>
       </div>
     </footer>
   )
