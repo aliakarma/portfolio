@@ -57,33 +57,6 @@ export const underReviewPublications = [
   },
 
   {
-    id: 108,
-    title: "Federated Explanations Are a Meta-Analysis: Separating Signal from Noise in Client Disagreement",
-    authorsStr: "Adeel Ahmad, Ali Akarma, Mansur Arief",
-    venue: "AAAI Conference on Artificial Intelligence (AAAI 2027)",
-    venueShort: "AAAI 2027",
-    type: "conference",
-    date: "November 15, 2026",
-    year: 2027,
-    status: "under_review",
-    tags: ["Federated Learning", "Trustworthy AI", "Secure AI", "AI Safety"],
-    doi: null,
-    pdf: null,
-    code: null,
-    dataset: null,
-    notebook: null,
-    graphicalAbstract: null,
-    abstract: "Auditing a federated model across client sites reveals a persistent pattern: local feature-attribution explainers rarely agree. Federated explainability pipelines resolve this by averaging local attributions into a consensus, or by reading their raw dispersion as evidence of population shift. But disagreement mixes three sources (true between-client heterogeneity, finite-sample error, and Monte-Carlo noise from the explainer), and only the first is actionable, so separating them is a variance-decomposition problem with the structure of random-effects meta-analysis, whose estimators need per-site standard errors that attribution tools do not report. We first prove that between-client heterogeneity is unidentifiable from single point attributions. We then introduce FedHetX, in which clients run reseeded and bootstrapped explainer evaluations and transmit 3d + 1 floats with no extra communication rounds, restoring identifiability. Plugging estimated variances into Cochran’s Q makes its χ2 reference badly anti-conservative (rejecting at 9–60% under a true null at nominal 5%, worsening as the federation grows); we therefore replace it with a parametric bootstrap that replays the replication pipeline and brings the size back to 6–10%. On synthetic federations FedHetX reaches AUROC 0.88 against 0.85 for a reimplemented published aggregation rule and 0.65 for raw dispersion, close to an oracle at 0.92, though at matched client compute it overtakes that rule only above about fifteen explainer evaluations per client. On Adult Census its heterogeneity ranking tracks a high-budget reference at Spearman ρ = 0.77 versus 0.28, and recalibration cuts the flagged MNIST region set from 25 to 8 while retaining the injected shift. Client explanation disagreement is not nuisance variance to average away; it is a measurement to decompose and to calibrate.",
-    bibtex: `@inproceedings{ahmad2027federated,
-  title     = {Federated Explanations Are a Meta-Analysis: Separating Signal from Noise in Client Disagreement},
-  author    = {Ahmad, Adeel and Akarma, Ali and Arief, Mansur},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2027)},
-  year      = {2027},
-  note      = {Under review at the AAAI Conference on Artificial Intelligence (AAAI 2027)}
-}`,
-  },
-
-  {
     id: 106,
     title: "Orchestration-Level Prompt-Injection Defense for Multi-Agent LLM Systems: Placement, Linguistic Limits of Detection, and Measurement Reliability",
     authorsStr: "Meshal Ateeq Almutairi, Toqeer Ali Syed, Ali Akarma, Fazal Noor",

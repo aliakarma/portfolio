@@ -35,6 +35,21 @@ I work on this from three directions. Verification and validation: turning high-
 
   researchVisionLead: "Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed.",
 
+  researchPillars: [
+    {
+      title: "Verification & Validation",
+      text: "Turning high-level requirements into machine-checkable specifications and linking them to the tests that run, as in VNVSpec.",
+    },
+    {
+      title: "Secure AI",
+      text: "Measuring how agentic and federated systems leak data or can be manipulated, and testing defenses against those attacks.",
+    },
+    {
+      title: "Accountable Autonomy",
+      text: "Building human-authorization gates, tamper-evident audit trails, and constrained policies into the agent's control loop rather than adding them afterwards.",
+    },
+  ],
+
   // `label` is the full name; `short` is used where space is tight;
   // `text` is the one-line description on the homepage research-area cards.
   // Each card links to /research/?tag=<tag>; `tag` defaults to `short` and must
@@ -94,6 +109,7 @@ I work on this from three directions. Verification and validation: turning high-
   // "Selected Publications" on the homepage, in display order. `id` is a paper id
   // from data/publications.js; `why` is one line on what the paper contributes.
   selectedPublications: [
+    { id: 108, why: "Proves between-client heterogeneity in federated explainers is unidentifiable from single point attributions and introduces FedHetX (AAAI 2027) to separate true signal from noise via meta-analysis." },
     { id: 101, why: "Introduces VNVSpec, an open-source framework that links high-level requirements to the low-level tests that run, producing traceable V&V evidence for AI-enabled systems." },
     { id: 17, why: "Shows that federated-learning updates reveal which vehicle sent them with near-perfect accuracy, and measures the privacy–utility cost of a clip-then-noise defense." },
     { id: 10, why: "Moves mandatory human authorization into a blockchain-enforced state-transition invariant for UAV wildfire monitoring, backed by formal assurances." },

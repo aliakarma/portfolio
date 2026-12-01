@@ -1,7 +1,7 @@
 import '../styles/globals.css'
 import Head from 'next/head'
 import { useEffect } from 'react'
-import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from 'next/font/google'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -53,9 +53,7 @@ export default function App({ Component, pageProps, router }) {
             <ScrollProgress />
             <Navbar />
             <main id="main" tabIndex={-1}>
-              <AnimatePresence mode="wait" initial={false}>
-                <Component key={router.pathname} {...pageProps} />
-              </AnimatePresence>
+              <Component key={router.asPath.split('?')[0].split('#')[0]} {...pageProps} />
               {router.pathname !== '/' && (
                 <ExploreNext current={router.pathname} counts={pageProps.counts} />
               )}
