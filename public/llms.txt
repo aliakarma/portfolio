@@ -6,11 +6,11 @@ Ali Akarma is an AI Researcher at the Islamic University of Madinah and Research
 
 ## Core Sections & Canonical URLs
 
-- **Home**: [https://aliakarma.codes/](https://aliakarma.codes/) — Research vision, core thesis, live Scholar metrics (161 citations, h-index 9), and interactive research knowledge graph.
+- **Home**: [https://aliakarma.codes/](https://aliakarma.codes/) — Research vision, core thesis, live Scholar metrics (163 citations, h-index 9), and interactive research knowledge graph.
 - **About**: [https://aliakarma.codes/about/](https://aliakarma.codes/about/) — Academic biography, education (B.S. Information Technology (2023–2027)), research experience at KFUPM and Islamic University of Madinah, KSCDR funding, technical skills, and awards.
-- **Research Archive**: [https://aliakarma.codes/research/](https://aliakarma.codes/research/) — Archive of 23 peer-reviewed/accepted publications and 6 manuscripts under review across IEEE ICCA, ICBDT, ETASR, IJEEE, MECON 2026, MDPI ICETAS, MDPI Smart Cities, JDR, PLoS One, Scientific Reports, IGI Global, MDPI Sustainability, IEEE VTC, Frontiers in AI, MDPI Polymers, Frontiers in Neurorobotics, IEEE/SICE SII 2027, AAAI 2027, with abstracts, DOIs, BibTeX, code, datasets, and PDFs.
+- **Research Archive**: [https://aliakarma.codes/research/](https://aliakarma.codes/research/) — Archive of 25 peer-reviewed/accepted publications and 6 manuscripts under review across IEEE ICCA, ICBDT, ETASR, IJEEE, MECON 2026, MDPI ICETAS, MDPI Smart Cities, JDR, PLoS One, Scientific Reports, IGI Global, MDPI Sustainability, IEEE VTC, Frontiers in AI, MDPI Polymers, Frontiers in Neurorobotics, IEEE/SICE SII 2027, AAAI 2027, ICIEICT 2026, ICISC 2026, with abstracts, DOIs, BibTeX, code, datasets, and PDFs.
 - **Research Systems & Projects**: [https://aliakarma.codes/projects/](https://aliakarma.codes/projects/) — 34 open-source research systems implementing verifiable agentic AI, runtime assurance, zero-trust authorization, and federated learning defenses.
-- **Research Notes**: [https://aliakarma.codes/blog/](https://aliakarma.codes/blog/) — 23 plain-language research summaries covering key contributions, practical implications, and graphical abstracts.
+- **Research Notes**: [https://aliakarma.codes/blog/](https://aliakarma.codes/blog/) — 25 plain-language research summaries covering key contributions, practical implications, and graphical abstracts.
 - **News Feed**: [https://aliakarma.codes/news/](https://aliakarma.codes/news/) — Chronological timeline of publications, preprints, awards, grants, and research milestones.
 - **Contact**: [https://aliakarma.codes/contact/](https://aliakarma.codes/contact/) — Collaboration inquiries, graduate research opportunities, and academic contact details.
 

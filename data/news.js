@@ -9,6 +9,20 @@
 
 export const newsEvents = [
   {
+    id: 'icieict-2026-upcoming',
+    date: 'December 2, 2026',
+    title: 'arXiv preprint released (2612.00106) ahead of upcoming ICIEICT 2026 presentation in Athens, Greece (Dec 4–7) on secure edge–cloud watchlist identification',
+    venue: 'ICIEICT 2026 · Greece',
+    publicationId: 111,
+  },
+  {
+    id: 'icisc-2026-presentation',
+    date: 'November 20, 2026',
+    title: 'Presented Execution-Bound Authorization for Delegated AI Agents (EBDP) online at the 29th ICISC 2026 conference in Seoul, South Korea',
+    venue: 'ICISC 2026 · South Korea',
+    publicationId: 112,
+  },
+  {
     id: 'vtc-2026-presentation',
     date: 'September 6, 2026',
     title: 'Presented work on gradient-based client identity inference in federated learning at IEEE VTC2026-Fall',
