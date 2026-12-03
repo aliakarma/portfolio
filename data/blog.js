@@ -19,7 +19,7 @@ export const blogPosts = [
     implications: "Demonstrates that securing delegated multi-agent workflows requires binding authorization to the exact canonical tool invocation rather than static permission scopes—while clarifying that cryptographic execution binding can only be as strong as the upstream human or planner approval gate.",
     tags: ["Agentic AI", "Secure AI", "Trustworthy AI", "AI Safety", "Cybersecurity", "ICISC 2026"],
     publicationId: 112,
-    graphicalAbstract: null,
+    graphicalAbstract: "icisc",
   },
   {
     id: 30,
@@ -38,7 +38,7 @@ export const blogPosts = [
     implications: "Shows how edge–cloud AI pipelines for public-safety infrastructure can be engineered fail-closed and capacity-bounded from first principles—while reinforcing that low false-positive rates alone do not prevent majority-false alerts under rare-target base rates without human oversight.",
     tags: ["Secure AI", "Trustworthy AI", "AI Governance", "Blockchain", "Smart Cities", "ICIEICT 2026"],
     publicationId: 111,
-    graphicalAbstract: null,
+    graphicalAbstract: "icieict",
   },
   {
     id: 29,
