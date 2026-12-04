@@ -27,7 +27,7 @@
     "width": 1600,
     "height": 893
   },
-  "dijkstra": {
+  "cross-corpus": {
     "width": 1600,
     "height": 893
   },
@@ -35,11 +35,15 @@
     "width": 1600,
     "height": 893
   },
-  "disabilities": {
+  "dijkstra": {
     "width": 1600,
     "height": 893
   },
   "civicworkos": {
+    "width": 1600,
+    "height": 893
+  },
+  "disabilities": {
     "width": 1600,
     "height": 893
   },
@@ -51,11 +55,11 @@
     "width": 1600,
     "height": 893
   },
-  "finnutri-agent": {
+  "finagent": {
     "width": 1600,
     "height": 893
   },
-  "finagent": {
+  "finnutri-agent": {
     "width": 1600,
     "height": 893
   },
@@ -71,11 +75,15 @@
     "width": 1600,
     "height": 893
   },
-  "traffic": {
+  "plfl": {
     "width": 1600,
     "height": 893
   },
-  "plfl": {
+  "injection": {
+    "width": 1600,
+    "height": 893
+  },
+  "traffic": {
     "width": 1600,
     "height": 893
   },

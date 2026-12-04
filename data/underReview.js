@@ -57,33 +57,6 @@ export const underReviewPublications = [
   },
 
   {
-    id: 106,
-    title: "Orchestration-Level Prompt-Injection Defense for Multi-Agent LLM Systems: Placement, Linguistic Limits of Detection, and Measurement Reliability",
-    authorsStr: "Meshal Ateeq Almutairi, Toqeer Ali Syed, Ali Akarma, Fazal Noor",
-    venue: "Natural Language Processing Journal",
-    venueShort: "NLP Journal",
-    type: "journal",
-    date: "November 15, 2026",
-    year: 2026,
-    status: "under_review",
-    tags: ["Agentic AI", "Secure AI", "LLMs", "AI Safety", "Cybersecurity"],
-    doi: null,
-    pdf: null,
-    code: "https://github.com/aliakarma/secure-agent-runtime",
-    dataset: null,
-    notebook: null,
-    graphicalAbstract: null,
-    abstract: "Large language model (LLM) agents read tool outputs, retrieved memory, and other agents' messages in the same context as their instructions, so prompt injection can enter at any internal transition of an agent graph, including transitions that a filter at the system's input and output never sees. The Secure Agent Runtime wraps a LangGraph graph without changing its topology, screens five internal transitions with a fine-tuned DistilBERT detector, and adds a session-stateful trust engine that revokes write tools as evidence of compromise accumulates. On a travel-booking agent, scored by a GPT-4o judge, it reduces single-turn attack success from 27.0% to 3.0% (Llama-3.1-8B-Instruct) and from 14.0% to 2.0% (GPT-4o-mini), adding 0.29 s and a 1.0% false-positive rate per benign request on GPT-4o-mini. Under the benchmarks' own criteria, it reduces attack success on a 200-case InjecAgent subset from 34.0% to 6.5% (Llama) and on AgentDojo from 26.2% to 4.0% (GPT-4o-mini), at a cost of 8.2 points of benign utility. Moving the detector from the perimeter to the five internal transitions halves attack success on Llama (15.0% to 7.0%), 8 of the 24 points that the full runtime removes. Across 360 five-turn sessions on Llama, the trust engine lowers compromise (any post-injection turn serves the attacker) from 39.2% to 17.1% of adversarial sessions, but only if every turn reaches the same trust state: with emulated round-robin routing over two workers and no shared store, compromise is 36.7%, and a shared session store restores 17.5%. Multi-turn claims are therefore restricted to single-worker, session-affinity, or shared-store deployments, and the provenance ledger keeps full lineage for about eleven booking turns. The detector limits the defense: within 50 queries, adaptive attackers recover 45.4–66.0% of the attacks that the runtime blocks, its errors follow lexical and register cues rather than who issues an instruction, and its recall falls from 94.0% to 29.0–71.0% on translated injections. The scoring instrument also matters: a rule-based grader detects only 52.5% of the successes that blinded annotators confirm in the undefended cells, and changing the base model alone moves undefended attack success from 14.0% to 27.0%.",
-    bibtex: `@article{almutairi2026orchestration,
-  title   = {Orchestration-Level Prompt-Injection Defense for Multi-Agent LLM Systems: Placement, Linguistic Limits of Detection, and Measurement Reliability},
-  author  = {Almutairi, Meshal Ateeq and Syed, Toqeer Ali and Akarma, Ali and Noor, Fazal},
-  journal = {Natural Language Processing Journal},
-  year    = {2026},
-  note    = {Under review at Natural Language Processing Journal}
-}`,
-  },
-
-  {
     id: 104,
     title: "Which Robust Aggregation Rule Should You Trust for Open-RAN? An Empirical Study of Federated Poisoning Defenses on Recorded Cellular Measurements",
     authorsStr: "Adeel Ahmad, Ali Akarma, Toqeer Ali Syed",
