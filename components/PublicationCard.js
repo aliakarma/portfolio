@@ -263,6 +263,11 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
                 <span className="font-mono text-xs text-parchment-300/80 border border-parchment-400/25 px-1.5 py-0.5 rounded-sm">
                   {TYPE_LABELS[pub.type] || pub.type}
                 </span>
+                {pub.coFirstAuthor && (
+                  <span className="font-mono text-xs px-1.5 py-0.5 border rounded-sm border-gold-500/40 text-gold-300 bg-gold-500/10">
+                    Co-first author
+                  </span>
+                )}
                 <span className="font-mono text-xs text-parchment-300/80">
                   {pub.venueShort} · {pub.date || pub.year}
                 </span>

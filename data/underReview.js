@@ -30,33 +30,6 @@ export const underReviewPublications = [
   },
 
   {
-    id: 107,
-    title: "Governance-Invariant MDPs: A Framework and Formal Safety Case for Agentic Wildfire Monitoring",
-    authorsStr: "Ali Akarma, Mansur Arief, Nur Ahmad Khatim",
-    venue: "AAAI Conference on Artificial Intelligence (AAAI 2027)",
-    venueShort: "AAAI 2027",
-    type: "conference",
-    date: "November 15, 2026",
-    year: 2027,
-    status: "under_review",
-    tags: ["Agentic AI", "AI Governance", "AI Safety", "Reinforcement Learning", "Disaster Response", "Trustworthy AI", "AI V&V", "Safe Autonomy"],
-    doi: null,
-    pdf: null,
-    code: null,
-    dataset: null,
-    notebook: null,
-    graphicalAbstract: null,
-    abstract: "Wildfire early warning must be fast enough to save lives yet accountable enough to trust; the authority to broadcast a public alert cannot be ceded to an unaccountable autonomous agent. Constrained reinforcement learning (RL) enforces safety only in expectation and therefore permits violations. We introduce the Governance-Invariant MDP (GOMDP), which relocates mandatory human authorization from a policy penalty to a cryptographic state-transition invariant in the environment. Theorem 1 provides a policy-agnostic safety guarantee; Corollary 1 states the composite bound governing deployment, whose residual risk is dominated not by signature strength but by validator compromise, bounded in closed form by Theorem 2 and extended to correlated compromise by Proposition 1. Instantiated as a Python reference implementation of Hyperledger Fabric chaincode logic and evaluated on three VIIRS-derived fire events, PPO-GOMDP reduces the false public alert rate from 22.4% to 6.0% at full authorization compliance, with latency statistically equivalent to constrained RL (TOST, p = 0.004). A layered ablation prices each enforcement layer: Ed25519 verification alone blocks 100/100 injection attacks, Byzantine consensus adds nothing measurable, and under correlated compromise its analytic advantage over a hardened single verifier disappears. We also report the cost that the accountability literature routinely omits: the gate raises missed detections from 0.9% to 2.1%, and to 7.8% under operator fatigue.",
-    bibtex: `@inproceedings{akarma2027governance,
-  title     = {Governance-Invariant MDPs: A Framework and Formal Safety Case for Agentic Wildfire Monitoring},
-  author    = {Akarma, Ali and Arief, Mansur and Khatim, Nur Ahmad},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2027)},
-  year      = {2027},
-  note      = {Under review at the AAAI Conference on Artificial Intelligence (AAAI 2027)}
-}`,
-  },
-
-  {
     id: 104,
     title: "Which Robust Aggregation Rule Should You Trust for Open-RAN? An Empirical Study of Federated Poisoning Defenses on Recorded Cellular Measurements",
     authorsStr: "Adeel Ahmad, Ali Akarma, Toqeer Ali Syed",

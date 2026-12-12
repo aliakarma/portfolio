@@ -93,7 +93,7 @@ export async function getStaticProps() {
       selected: profile.selectedPublications.map(({ id, why }) => {
         const p = findPublication(id)
         if (!p) throw new Error(`profile.selectedPublications: no paper with id ${id}`)
-        return { ...paperSummary(p), why, venue: p.venue, year: p.year, firstAuthor: isFirstAuthor(p) }
+        return { ...paperSummary(p), why, venue: p.venue, year: p.year, firstAuthor: isFirstAuthor(p), coFirstAuthor: Boolean(p.coFirstAuthor) }
       }),
       featuredProjects: resolvedProjects().filter(p => p.featured).slice(0, 3)
         .map(({ id, title, status, description, tags }) => ({ id, title, status, description, tags })),
@@ -594,7 +594,7 @@ export default function Home({
                       </span>
                       {pub.firstAuthor && (
                         <span className="font-mono text-xs px-2 py-0.5 border rounded-sm border-gold-500/40 text-gold-300 bg-gold-500/10">
-                          First author
+                          {pub.coFirstAuthor ? 'Co-first author' : 'First author'}
                         </span>
                       )}
                     </div>

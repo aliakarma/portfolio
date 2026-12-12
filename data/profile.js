@@ -94,8 +94,8 @@ I work on this from three directions. Verification and validation: turning high-
       },
       {
         q: "Do safety guarantees survive when the signals they rely on can be corrupted?",
-        detail: "Constrained learning and governance layers assume that cost reports, validators, and audit records are honest. My recent work shows how corrupted cost feedback biases constrained multi-agent RL, and bounds the residual risk when human authorization is enforced as a state-transition invariant. I want to make such guarantees hold under adversarial conditions, not only in expectation.",
-        papers: [109, 107, 10],
+        detail: "Constrained learning and governance layers assume that cost reports, validators, and audit records are honest. My recent work shows how corrupted cost feedback biases constrained multi-agent RL, and enforces mandatory human authorization as a blockchain-backed state-transition invariant. I want to make such guarantees hold under adversarial conditions, not only in expectation.",
+        papers: [109, 10],
       },
       {
         q: "How do we keep humans able to oversee systems that do more of the work?",

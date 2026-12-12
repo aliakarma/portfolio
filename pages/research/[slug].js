@@ -121,6 +121,11 @@ export default function PaperPage({ pub, slug, noteId, related }) {
             <span className="font-mono text-xs text-parchment-300 border border-parchment-400/25 px-2 py-1 rounded-sm">
               {TYPE_LABELS[pub.type] || pub.type}
             </span>
+            {pub.coFirstAuthor && (
+              <span className="font-mono text-xs px-2 py-1 border rounded-sm border-gold-500/40 text-gold-300 bg-gold-500/10">
+                Co-first author
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 text-sm text-parchment-300">
               <CalendarDays size={13} aria-hidden="true" /> {pub.date}
             </span>

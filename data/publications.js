@@ -584,6 +584,7 @@ DOI = {10.3390/polym18212773}
     id: 103,
     title: "CivicWorkOS: Capability-Preserving Adaptive Task Allocation Among Humans, AI Agents, and Robots in Municipal Services",
     authorsStr: "Toqeer Ali Syed, Ali Akarma, Raghda M. Alqurashi, Muhammad Tayyab Naqash, Abdulaziz Alqurashi",
+    coFirstAuthor: true, // listed second; counted under "First Author" (equal contribution)
     venue: "Frontiers in Neurorobotics",
     venueShort: "Frontiers in Neurorobotics",
     type: "journal",
