@@ -68,10 +68,14 @@ function frame(inner, avatar) {
 </svg>`
 }
 
-function paperSvg(p, statusLabel, avatar) {
+function paperEyebrow(p, statusLabel) {
   // Venue names like "ICLR 2027" already carry the year.
-  const year = /d{4}/.test(p.venueShort) ? '' : ` · ${p.year}`
-  const eyebrow = `RESEARCH PAPER · ${statusLabel} · ${p.venueShort}${year}`.toUpperCase()
+  const year = /\b\d{4}\b/.test(p.venueShort) ? '' : ` · ${p.year}`
+  return `RESEARCH PAPER · ${statusLabel} · ${p.venueShort}${year}`.toUpperCase()
+}
+
+function paperSvg(p, statusLabel, avatar) {
+  const eyebrow = paperEyebrow(p, statusLabel)
   const titleLines = wrap(p.title, 36, 4)
   const size = titleLines.length > 3 ? 50 : 56
   const lead = size + 12
@@ -116,6 +120,15 @@ async function main() {
         ? pageSvg(profile.name, profile.summary, 'Portfolio', avatar)
         : pageSvg(p.title || p.label, p.blurb || '', profile.name, avatar),
     })),
+    {
+      file: path.join(ROOT, 'public', 'og', 'pages', 'demos-vnvspec.png'),
+      svg: () => pageSvg(
+        'VNVSpec Walkthrough',
+        'From a high-level requirement to a compiled verdict, traceably.',
+        profile.name,
+        avatar,
+      ),
+    },
     ...[...publications, ...underReviewPublications].map(p => ({
       file: path.join(ROOT, 'public', 'og', 'papers', `${paperSlug(p)}.png`),
       svg: () => paperSvg(p, STATUS[p.status], avatar),
@@ -136,4 +149,4 @@ if (require.main === module) {
   main().catch(err => { console.error(err); process.exit(1) })
 }
 
-module.exports = { wrap, pageName }
+module.exports = { wrap, pageName, paperEyebrow }

@@ -61,26 +61,31 @@ const allDates = [
 ].filter(Boolean).sort()
 
 const lastmod = allDates.at(-1) || new Date().toISOString().slice(0, 10)
+const EXCLUDED_REVIEW_VENUES_RE = /\b(AAAI|ICLR|AAMAS)\b/i
 
 const routes = [
   ...PAGES.map(p => ({
     path: p.href,
+    lastmod,
     changefreq: ROUTE_META[p.href]?.changefreq || 'weekly',
     priority: ROUTE_META[p.href]?.priority || '0.80',
   })),
-  { path: '/demos/vnvspec/', changefreq: 'monthly', priority: '0.80' },
-  ...[...publications, ...underReviewPublications].map(p => ({
-    path: `/research/${paperSlug(p)}/`,
-    changefreq: 'monthly',
-    priority: p.status === 'under_review' ? '0.60' : '0.75',
-  })),
+  { path: '/demos/vnvspec/', lastmod, changefreq: 'monthly', priority: '0.80' },
+  ...[...publications, ...underReviewPublications]
+    .filter(p => !(p.status === 'under_review' && (p.hideFromNews || EXCLUDED_REVIEW_VENUES_RE.test(`${p.venue || ''} ${p.venueShort || ''}`))))
+    .map(p => ({
+      path: `/research/${paperSlug(p)}/`,
+      lastmod: toIsoDate(p.date) || lastmod,
+      changefreq: 'monthly',
+      priority: p.status === 'under_review' ? '0.60' : '0.75',
+    })),
 ]
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes.map(r => `  <url>
     <loc>${SITE_URL}${r.path}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${r.lastmod}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`).join('\n')}
@@ -104,6 +109,7 @@ ${profile.name} is an ${profile.title} at the ${profile.institution} and Researc
 - **Research Archive**: [${SITE_URL}/research/](${SITE_URL}/research/) — Archive of ${publications.length} peer-reviewed/accepted publications and ${underReviewPublications.length} manuscripts under review across ${confirmedVenues}, with abstracts, DOIs, BibTeX, code, datasets, and PDFs.
 - **Research Systems & Projects**: [${SITE_URL}/projects/](${SITE_URL}/projects/) — ${projects.length} open-source research systems implementing verifiable agentic AI, runtime assurance, zero-trust authorization, and federated learning defenses.
 - **Research Notes**: [${SITE_URL}/blog/](${SITE_URL}/blog/) — ${blogPosts.length} plain-language research summaries covering key contributions, practical implications, and graphical abstracts.
+- **VNVSpec Walkthrough**: [${SITE_URL}/demos/vnvspec/](${SITE_URL}/demos/vnvspec/) — Interactive walkthrough showing requirement quality checks, module decomposition, and traceable test-to-verdict compilation.
 - **News Feed**: [${SITE_URL}/news/](${SITE_URL}/news/) — Chronological timeline of publications, preprints, awards, grants, and research milestones.
 - **Contact**: [${SITE_URL}/contact/](${SITE_URL}/contact/) — Collaboration inquiries, graduate research opportunities, and academic contact details.
 

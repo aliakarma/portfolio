@@ -32,13 +32,13 @@ never generated, a malformed date), the build stops and lists what to fix.
 1. Add an entry to the top of `data/publications.js` (published or accepted) or
    `data/underReview.js` (under review). Use a new unique `id` and set:
    - `status`: `published`, `accepted`, or `under_review`
-   - `type`: `journal`, `conference`, or `book_chapter`
+   - `type`: `journal`, `conference`, `book_chapter`, or `preprint`
    - `date`: `"Month D, YYYY"`, e.g. `"November 3, 2026"`
    - `venue` (full name) and `venueShort` (shown on badges)
    - `tags`: only tags listed in `data/tags.js`. To use a new tag, add it there first.
    - `doi`, `pdf`, `code`, `dataset`, `notebook`: links or `null`. For a paper with no DOI, set `doi: null` and put the publisher page in `url`.
    - `coFirstAuthor: true` only if you share first authorship but are not listed first.
-2. Optional graphical abstract: put the PNG in `public/graphical-abstracts/`, run
+2. Optional graphical abstract: put the PNG in `assets/graphical-abstracts/`, run
    `npm run images`, and set `graphicalAbstract` to its slug.
 
 That is all. The homepage counts, the venue lists, the research graph, the news
@@ -66,8 +66,8 @@ news feed on their own; do not add them here.
 
 ### Change how the research is described
 
-Edit `data/profile.js`: `headline`, `summary`, `thesis`, `bio`, `researchVision`,
-`researchInterests`, `heroLines`, `currentFocus`, `collaboration`, `expertise`.
+Edit `data/profile.js`: `headline`, `summary`, `bio`, `researchVision`,
+`researchVisionLead`, `researchInterests`, `heroLines`, `currentFocus`, `collaboration`, `expertise`.
 Every page, meta description, and the schema.org data read from these fields.
 
 ### Change the research graph
@@ -122,8 +122,9 @@ Requires **Node.js 20+**.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # static export to out/
+npm test           # unit tests
 npm run lint
+npm run build      # static export to out/
 ```
 
 The site is a static export (`output: 'export'` in `next.config.js`) and is
@@ -205,7 +206,7 @@ git push
 | [Framer Motion](https://www.framer.com/motion/) 11 | Animation |
 | [D3](https://d3js.org) (`d3-force`, `d3-selection`, `d3-drag`) | Research graph |
 | [Lucide React](https://lucide.dev) | Icons |
-| `next/font` (self-hosted) | Cormorant Garamond, Source Serif 4, JetBrains Mono |
+| `next/font` (self-hosted) | Cormorant Garamond, Inter, JetBrains Mono |
 
 ---
 

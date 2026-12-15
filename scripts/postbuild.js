@@ -20,3 +20,10 @@ if (fs.existsSync(src404)) {
   console.error('postbuild error: neither out/404/index.html nor out/404.html was generated')
   process.exit(1)
 }
+
+/* Keep public/Ali_Akarma_CV.docx untouched locally while never shipping raw .docx in static output. */
+const exportedDocx = path.join(outDir, 'Ali_Akarma_CV.docx')
+if (fs.existsSync(exportedDocx)) {
+  fs.unlinkSync(exportedDocx)
+  console.log('postbuild: removed out/Ali_Akarma_CV.docx from static export')
+}

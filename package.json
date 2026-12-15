@@ -8,6 +8,7 @@
     "start": "next start",
     "export": "npm run build",
     "lint": "eslint .",
+    "test": "node --test lib/*.test.mjs scripts/*.test.js",
     "images": "node scripts/optimize_images.js",
     "scholar:update": "node scripts/update_scholar.js",
     "scholar:manual": "node scripts/manual_update_scholar.js",
