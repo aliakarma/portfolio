@@ -11,11 +11,11 @@ import SectionReveal from '../components/SectionReveal'
 import { profile } from '../data/profile'
 import { SITE_URL, PROFILE_IMAGE_URL } from '../data/site'
 import { jsonLd } from '../lib/jsonld'
-import { siteCounts, venuesByType, findPublication } from '../lib/content'
+import { siteCounts, findPublication } from '../lib/content'
 import { pubHref } from '../lib/publications'
 
 export async function getStaticProps() {
-  // Short title + link for each paper cited in the research statement.
+  // Short title + link for each paper cited in the research statement and funded research.
   const statementPapers = Object.fromEntries(
     profile.researchStatement.questions.flatMap(q => q.papers).map(id => {
       const p = findPublication(id)
@@ -23,10 +23,17 @@ export async function getStaticProps() {
       return [id, { title: p.title.split(':')[0], href: pubHref(id) }]
     }),
   )
-  return { props: { counts: siteCounts(), journals: venuesByType('journal'), statementPapers } }
+  const fundedPapers = Object.fromEntries(
+    (profile.funding ?? []).flatMap(f => f.publicationIds ?? []).map(id => {
+      const p = findPublication(id)
+      if (!p) throw new Error(`profile.funding: no paper with id ${id}`)
+      return [id, { title: p.title.split(':')[0], href: pubHref(id) }]
+    }),
+  )
+  return { props: { counts: siteCounts(), statementPapers, fundedPapers } }
 }
 
-export default function About({ counts, journals, statementPapers }) {
+export default function About({ counts, statementPapers, fundedPapers }) {
   const socialLinks = [
     { icon: <Github   size={16} />, href: profile.github,            label: 'GitHub' },
     { icon: <Linkedin size={16} />, href: profile.linkedin,          label: 'LinkedIn' },
@@ -47,10 +54,16 @@ export default function About({ counts, journals, statementPapers }) {
       image: PROFILE_IMAGE_URL,
       jobTitle: profile.title,
       description: profile.summary,
-      affiliation: {
-        '@type': 'CollegeOrUniversity',
-        name: profile.institution,
-      },
+      affiliation: [
+        {
+          '@type': 'CollegeOrUniversity',
+          name: profile.institution,
+        },
+        {
+          '@type': 'CollegeOrUniversity',
+          name: 'King Fahd University of Petroleum and Minerals (KFUPM)',
+        },
+      ],
       knowsAbout: profile.researchInterests.map(i => i.label),
       award: profile.awards.map(a => `${a.title} (${a.issuer}, ${a.year})`),
       sameAs: [
@@ -219,7 +232,8 @@ export default function About({ counts, journals, statementPapers }) {
                       {profile.bio(counts)}
                     </p>
                     <p className="font-body text-parchment-300 text-base leading-relaxed mt-4">
-                      My papers have appeared in {journals.join(', ')} and at IEEE and international conferences.
+                      My work has been published or accepted at AAAI 2027, IEEE/SICE SII 2027, IEEE VTC, ICISC, IEEE Access,
+                      Elsevier's Natural Language Processing Journal, Nature Scientific Reports, PLoS One, and Frontiers journals.
                       I study on a merit-based, fully funded scholarship.
                     </p>
                   </div>
@@ -344,8 +358,8 @@ export default function About({ counts, journals, statementPapers }) {
                             {f.publicationIds?.length > 0 && (
                               <div className="flex flex-wrap gap-3">
                                 {f.publicationIds.map(id => (
-                                  <Link key={id} href={pubHref(id)} className="font-mono text-xs text-gold-400 hover:underline">
-                                    View Publication #{id} →
+                                  <Link key={id} href={fundedPapers[id].href} className="font-mono text-xs text-gold-400 hover:underline">
+                                    {fundedPapers[id].title} →
                                   </Link>
                                 ))}
                               </div>
@@ -397,7 +411,7 @@ export default function About({ counts, journals, statementPapers }) {
 
                 <SectionReveal delay={0.25}>
                   <div>
-                    <h2 className="font-display text-2xl text-parchment-100 mb-6">Awards &amp; Certifications</h2>
+                    <h2 className="font-display text-2xl text-parchment-100 mb-6">Awards &amp; Honors</h2>
                     <div className="grid sm:grid-cols-2 gap-4">
                       {profile.awards.map((award, i) => (
                         <m.div
@@ -421,6 +435,18 @@ export default function About({ counts, journals, statementPapers }) {
                         </m.div>
                       ))}
                     </div>
+                    {profile.certifications?.length > 0 && (
+                      <div className="mt-6 pt-5 border-t border-gold-500/10">
+                        <h3 className="font-mono text-xs text-parchment-400 uppercase tracking-widest mb-3">Coursework Certifications</h3>
+                        <ul className="space-y-1.5">
+                          {profile.certifications.map((cert) => (
+                            <li key={cert.title} className="font-body text-sm text-parchment-300">
+                              <span className="text-parchment-200">{cert.title}</span> — {cert.issuer} ({cert.year})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </SectionReveal>
 

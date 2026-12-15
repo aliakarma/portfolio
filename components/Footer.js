@@ -24,7 +24,7 @@ export default function Footer() {
               Ali <span className="text-gold-400">Akarma</span>
             </p>
             <p className="font-mono text-xs text-parchment-400 mt-1 tracking-wide">
-              {profile.title} · {profile.institution}
+              {profile.title} · IU Madinah · KFUPM
             </p>
           </div>
 
@@ -53,7 +53,7 @@ export default function Footer() {
 
           <div className="font-mono text-xs text-parchment-400 text-center md:text-right">
             <p>© {year} Ali Akarma</p>
-            <p className="mt-1">Next.js · TailwindCSS · Framer Motion</p>
+            <p className="mt-1">Agentic AI · Trustworthy AI · AI V&amp;V</p>
           </div>
         </div>
 

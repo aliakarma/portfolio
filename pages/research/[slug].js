@@ -12,7 +12,7 @@ import { tagClass } from '../../data/tags'
 import { SITE_URL } from '../../data/site'
 import { jsonLd } from '../../lib/jsonld'
 import {
-  allPublications, paperSlug, findBySlug, pubHref, statusLabel, toIsoDate, TYPE_LABELS,
+  allPublications, byNewest, paperSlug, findBySlug, pubHref, statusLabel, toIsoDate, TYPE_LABELS,
 } from '../../lib/publications'
 import { siteCounts, noteIdsByPaper } from '../../lib/content'
 
@@ -29,7 +29,7 @@ export async function getStaticProps({ params }) {
     .filter(p => p.id !== pub.id)
     .map(p => ({ p, shared: p.tags.filter(t => pub.tags.includes(t)).length }))
     .filter(r => r.shared > 0)
-    .sort((a, b) => b.shared - a.shared || b.year - a.year)
+    .sort((a, b) => b.shared - a.shared || byNewest(a.p, b.p))
     .slice(0, RELATED_COUNT)
     .map(({ p }) => ({ id: p.id, title: p.title, label: statusLabel(p), href: pubHref(p.id) }))
 
@@ -59,7 +59,7 @@ function ScholarMeta({ pub, url }) {
   const venueKey = pub.type === 'journal' ? 'citation_journal_title'
     : pub.type === 'book_chapter' ? 'citation_inbook_title'
       : 'citation_conference_title'
-  const doi = pub.doi ? pub.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '') : null
+  const doi = pub.doi && !pub.doiPending ? pub.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '') : null
   return (
     <Head>
       <meta name="citation_title" content={pub.title} />
@@ -77,7 +77,7 @@ export default function PaperPage({ pub, slug, noteId, related }) {
   const [showCite, setShowCite] = useState(false)
   const url = `${SITE_URL}/research/${slug}/`
 
-  const article = {
+  const article = pub.status !== 'under_review' ? {
     '@context': 'https://schema.org',
     '@type': 'ScholarlyArticle',
     headline: pub.title,
@@ -85,10 +85,13 @@ export default function PaperPage({ pub, slug, noteId, related }) {
     datePublished: toIsoDate(pub.date) || undefined,
     abstract: pub.abstract,
     keywords: pub.tags.join(', '),
-    isPartOf: { '@type': pub.type === 'journal' ? 'Periodical' : 'Event', name: pub.venue },
+    isPartOf: {
+      '@type': pub.type === 'journal' ? 'Periodical' : pub.type === 'book_chapter' ? 'Book' : 'Event',
+      name: pub.venue,
+    },
     url,
-    ...(pub.doi ? { sameAs: pub.doi } : {}),
-  }
+    ...(pub.doi && !pub.doiPending ? { sameAs: pub.doi } : {}),
+  } : null
 
   const linkClass = 'flex items-center gap-1.5 text-sm text-parchment-200 hover:text-gold-300 border border-parchment-300/15 hover:border-gold-500/40 px-3 py-2 min-h-[40px] transition-colors'
 
@@ -101,9 +104,11 @@ export default function PaperPage({ pub, slug, noteId, related }) {
         type="article"
       />
       <ScholarMeta pub={pub} url={url} />
-      <Head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
-      </Head>
+      {article && (
+        <Head>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
+        </Head>
+      )}
 
       <PageTransition>
         <article className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-16">

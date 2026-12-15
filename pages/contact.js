@@ -1,5 +1,5 @@
 import Head from 'next/head'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { m } from 'framer-motion'
 import {
   Mail, Github, Linkedin, BookOpen, Copy, Check,
@@ -30,7 +30,10 @@ const CONTACT_JSONLD = {
     url: `${SITE_URL}/`,
     email: `mailto:${profile.email}`,
     jobTitle: profile.title,
-    affiliation: { '@type': 'CollegeOrUniversity', name: profile.institution },
+    affiliation: [
+      { '@type': 'CollegeOrUniversity', name: profile.institution },
+      { '@type': 'CollegeOrUniversity', name: 'King Fahd University of Petroleum and Minerals (KFUPM)' },
+    ],
     address: { '@type': 'PostalAddress', addressLocality: 'Madinah', addressCountry: 'SA' },
     sameAs: [profile.linkedin, profile.github, profile.scholar, profile.orcid].filter(Boolean),
   },
@@ -38,11 +41,15 @@ const CONTACT_JSONLD = {
 
 function CopyEmailRow({ icon, label, value }) {
   const [copied, setCopied] = useState(false)
+  const timerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const handleCopy = async () => {
     if (await copyText(value)) {
+      clearTimeout(timerRef.current)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2200)
+      timerRef.current = setTimeout(() => setCopied(false), 2200)
     }
   }
 
@@ -90,6 +97,13 @@ export default function Contact() {
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
   const [copiedMsg, setCopiedMsg] = useState(false)
+  const sentTimerRef = useRef(null)
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => () => {
+    clearTimeout(sentTimerRef.current)
+    clearTimeout(copyTimerRef.current)
+  }, [])
 
   const validate = () => {
     const next = {}
@@ -112,8 +126,9 @@ export default function Contact() {
     if (!validate()) return
     const { subject, body } = buildDraft()
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    clearTimeout(sentTimerRef.current)
     setSent(true)
-    setTimeout(() => setSent(false), 6000)
+    sentTimerRef.current = setTimeout(() => setSent(false), 6000)
   }
 
   const handleCopyMessage = async () => {
@@ -121,8 +136,9 @@ export default function Contact() {
     const { subject, body } = buildDraft()
     const payload = `To: ${profile.email}\nSubject: ${subject}\n\n${body}`
     if (await copyText(payload)) {
+      clearTimeout(copyTimerRef.current)
       setCopiedMsg(true)
-      setTimeout(() => setCopiedMsg(false), 3000)
+      copyTimerRef.current = setTimeout(() => setCopiedMsg(false), 3000)
     }
   }
 

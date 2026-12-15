@@ -8,6 +8,7 @@ import { PAGES } from '../data/nav'
 /* Per-page share image drawn by scripts/generate_og.js (public/og/pages/<name>.png).
    Pages outside data/nav.js (e.g. 404) keep the site-wide image. */
 const ogImageFor = (path) => {
+  if (path === '/demos/vnvspec/') return `${SITE_URL}/og/pages/demos-vnvspec.png`
   const page = PAGES.find(p => p.href === path)
   if (!page) return OG_IMAGE_URL
   return `${SITE_URL}/og/pages/${path === '/' ? 'home' : path.replace(/\//g, '')}.png`
@@ -28,15 +29,24 @@ export default function Meta({
   const ogImage = image || ogImageFor(canonicalPath)
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
 
+  const skipBreadcrumbs = canonicalPath === '/' || canonicalPath === '/404/' || robots.includes('noindex')
+  const isResearchChild = (canonicalPath.startsWith('/research/') && canonicalPath !== '/research/') || canonicalPath === '/demos/vnvspec/'
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    ...(isResearchChild
+      ? [
+          { '@type': 'ListItem', position: 2, name: 'Research', item: `${SITE_URL}/research/` },
+          { '@type': 'ListItem', position: 3, name: title, item: canonical },
+        ]
+      : [{ '@type': 'ListItem', position: 2, name: title, item: canonical }]),
+  ]
+
   /* BreadcrumbList structured data for subpages — helps Google render
      breadcrumb trails in search results */
-  const breadcrumbs = canonicalPath !== '/' && {
+  const breadcrumbs = !skipBreadcrumbs && {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: title, item: canonical },
-    ],
+    itemListElement: breadcrumbItems,
   }
 
   return (
@@ -62,7 +72,7 @@ export default function Meta({
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={`${profile.name}, ${profile.headline}`} />
+      <meta property="og:image:alt" content={fullTitle} />
       <meta property="og:site_name" content={SITE_NAME} />
 
       {/* Twitter */}
@@ -70,7 +80,7 @@ export default function Meta({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
-      <meta name="twitter:image:alt" content={`${profile.name}, ${profile.headline}`} />
+      <meta name="twitter:image:alt" content={fullTitle} />
 
       {breadcrumbs && (
         <script

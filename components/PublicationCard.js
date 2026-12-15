@@ -32,11 +32,27 @@ export function CiteModal({ pub, onClose }) {
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
 
+  const tabRefs = useRef([])
+
   useModal(dialogRef, closeRef, onClose)
 
   const formats = CITE_FORMATS.filter(f => f.get(pub))
   const active = formats.find(f => f.id === format) || formats[0]
+  const activeIdx = formats.findIndex(f => f.id === active.id)
   const text = active.get(pub)
+
+  const onTabKeyDown = (e) => {
+    let nextIdx = null
+    if (e.key === 'ArrowRight') nextIdx = (activeIdx + 1) % formats.length
+    else if (e.key === 'ArrowLeft') nextIdx = (activeIdx - 1 + formats.length) % formats.length
+    else if (e.key === 'Home') nextIdx = 0
+    else if (e.key === 'End') nextIdx = formats.length - 1
+    if (nextIdx === null) return
+    e.preventDefault()
+    setFormat(formats[nextIdx].id)
+    setCopied(false)
+    tabRefs.current[nextIdx]?.focus()
+  }
 
   const handleCopy = async () => {
     if (await copyText(text)) {
@@ -84,25 +100,36 @@ export function CiteModal({ pub, onClose }) {
         </div>
 
         <div role="tablist" aria-label="Citation format" className="flex gap-1 mb-3 border-b border-gold-500/15">
-          {formats.map(f => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={f.id === active.id}
-              onClick={() => { setFormat(f.id); setCopied(false) }}
-              className={`px-4 py-2 min-h-[40px] text-sm font-semibold -mb-px border-b-2 transition-colors ${f.id === active.id
-                ? 'border-gold-400 text-gold-300'
-                : 'border-transparent text-parchment-300 hover:text-parchment-100'
-                }`}
-            >
-              {f.label}
-            </button>
-          ))}
+          {formats.map((f, i) => {
+            const selected = f.id === active.id
+            return (
+              <button
+                key={f.id}
+                ref={el => { tabRefs.current[i] = el }}
+                id={`cite-tab-${f.id}`}
+                type="button"
+                role="tab"
+                tabIndex={selected ? 0 : -1}
+                aria-selected={selected}
+                aria-controls="cite-tabpanel"
+                onClick={() => { setFormat(f.id); setCopied(false) }}
+                onKeyDown={onTabKeyDown}
+                className={`px-4 py-2 min-h-[40px] text-sm font-semibold -mb-px border-b-2 transition-colors ${selected
+                  ? 'border-gold-400 text-gold-300'
+                  : 'border-transparent text-parchment-300 hover:text-parchment-100'
+                  }`}
+              >
+                {f.label}
+              </button>
+            )
+          })}
         </div>
 
         <pre
+          id="cite-tabpanel"
           role="tabpanel"
+          aria-labelledby={`cite-tab-${active.id}`}
+          tabIndex={0}
           className={`bg-noir-900/80 border border-noir-500 rounded-sm p-3 sm:p-4 text-parchment-200 overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-[55vh] overflow-y-auto ${active.id === 'bibtex'
             ? 'font-mono text-xs break-all sm:break-normal'
             : 'font-body text-sm'
@@ -245,7 +272,6 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
       <m.article
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.28, delay: Math.min(index, 6) * 0.03 }}
         id={pubAnchor(pub.id)}
         className="pub-card-accent glass-card pl-3 sm:pl-7 scroll-mt-28"
@@ -328,6 +354,7 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
               type="button"
               onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
+              aria-controls={`abstract-${pub.id}`}
               aria-label={expanded ? 'Collapse abstract' : 'Expand abstract'}
               className={actionLinkClass}
             >
@@ -355,6 +382,7 @@ export default function PublicationCard({ pub, index = 0, noteId = null, onTagCl
           <AnimatePresence>
             {expanded && (
               <m.div
+                id={`abstract-${pub.id}`}
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}

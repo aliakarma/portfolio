@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { m, AnimatePresence } from 'framer-motion'
 import { groupColors } from '../data/researchThemes'
-import { useIsTouch } from '../lib/browser'
+import { useIsTouch, usePrefersReducedMotion } from '../lib/browser'
 
 /* Theme → filtered publication archive. */
 const topicHref = (tag) => `/research/?tag=${encodeURIComponent(tag)}`
@@ -21,11 +21,13 @@ export default function ResearchGraph({ graph }) {
   const [tooltip, setTooltip] = useState(null)
   const [loaded,  setLoaded]  = useState(false)
   const isTouch = useIsTouch()
+  const prefersReduced = usePrefersReducedMotion()
 
   useEffect(() => { routerRef.current = router }, [router])
 
   useEffect(() => {
-    let sim, cleanup, io, tipTimer
+    let sim, cleanup, io, tipTimer, resizeTimer
+    let cancelled = false
 
     const init = async () => {
       let d3
@@ -38,15 +40,15 @@ export default function ResearchGraph({ graph }) {
         d3 = { ...force, ...selection, ...drag }
       } catch (err) {
         console.error('D3 load error:', err)
-        setLoaded(true)
+        if (!cancelled) setLoaded(true)
         return
       }
-      if (!svgRef.current) return
+      if (cancelled || !svgRef.current) return
 
       const svg = d3.select(svgRef.current)
-      const W   = svgRef.current.clientWidth || 700
-      const H   = W < 640 ? 320 : W < 1024 ? 350 : 380
-      svg.attr('width', W).attr('height', H)
+      let W = svgRef.current.clientWidth || 700
+      let H = W < 640 ? 320 : W < 1024 ? 350 : 380
+      svg.attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet')
       svg.selectAll('*').remove()
 
       const defs = svg.append('defs')
@@ -140,7 +142,8 @@ export default function ResearchGraph({ graph }) {
 
       node.append('circle')
         .attr('r', d => d.r)
-        .attr('fill', d => groupColors[d.group] + '22')
+        .attr('fill', d => groupColors[d.group])
+        .attr('fill-opacity', 0.14)
         .attr('stroke', d => groupColors[d.group])
         .attr('stroke-width', 1.5)
         .attr('filter', 'url(#glow)')
@@ -152,6 +155,7 @@ export default function ResearchGraph({ graph }) {
         .attr('dy', '0.35em')
         .attr('font-family', 'var(--font-jetbrains), ui-monospace, monospace')
         .attr('font-size', '10px')
+        .attr('font-weight', '600')
         .attr('fill', d => groupColors[d.group])
 
       node.append('text')
@@ -166,7 +170,7 @@ export default function ResearchGraph({ graph }) {
         .attr('stroke-width', 3.5)
         .attr('stroke-linejoin', 'round')
 
-      sim.on('tick', () => {
+      const renderPositions = () => {
         nodes.forEach(d => {
           const half = Math.max(d.r + 6, d.id.length * 3.15) + 6
           d.x = Math.max(half, Math.min(W - half, d.x))
@@ -176,10 +180,40 @@ export default function ResearchGraph({ graph }) {
           .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
           .attr('x2', d => d.target.x).attr('y2', d => d.target.y)
         node.attr('transform', d => `translate(${d.x},${d.y})`)
-      })
+      }
+
+      sim.on('tick', renderPositions)
+
+      if (prefersReduced) {
+        sim.stop()
+        for (let i = 0; i < 120; i++) sim.tick()
+        renderPositions()
+      }
+
+      const onResize = () => {
+        clearTimeout(resizeTimer)
+        resizeTimer = setTimeout(() => {
+          if (!svgRef.current) return
+          const nextW = svgRef.current.clientWidth || 700
+          const nextH = nextW < 640 ? 320 : nextW < 1024 ? 350 : 380
+          W = nextW
+          H = nextH
+          svg.attr('viewBox', `0 0 ${W} ${H}`)
+          sim.force('center', d3.forceCenter(W / 2, H / 2))
+          sim.force('x', d3.forceX(W / 2).strength(0.02))
+          sim.force('y', d3.forceY(H / 2).strength(0.08))
+          if (prefersReduced) {
+            for (let i = 0; i < 40; i++) sim.tick()
+            renderPositions()
+          } else {
+            sim.alpha(0.3).restart()
+          }
+        }, 150)
+      }
+      window.addEventListener('resize', onResize, { passive: true })
 
       /* Pause simulation when offscreen to avoid idle CPU ticks */
-      if (containerRef.current && 'IntersectionObserver' in window) {
+      if (!prefersReduced && containerRef.current && 'IntersectionObserver' in window) {
         io = new IntersectionObserver(([entry]) => {
           if (!sim) return
           if (entry.isIntersecting) {
@@ -193,6 +227,8 @@ export default function ResearchGraph({ graph }) {
 
       cleanup = () => {
         clearTimeout(tipTimer)
+        clearTimeout(resizeTimer)
+        window.removeEventListener('resize', onResize)
         io?.disconnect()
         sim.stop()
         svg.selectAll('*').remove()
@@ -201,8 +237,11 @@ export default function ResearchGraph({ graph }) {
     }
 
     init()
-    return () => { if (cleanup) cleanup() }
-  }, [graph])
+    return () => {
+      cancelled = true
+      if (cleanup) cleanup()
+    }
+  }, [graph, prefersReduced])
 
   const byCount = [...graph.nodes].sort((a, b) => b.count - a.count)
 

@@ -97,7 +97,9 @@ export async function getStaticProps() {
       }),
       featuredProjects: resolvedProjects().filter(p => p.featured).slice(0, 3)
         .map(({ id, title, status, description, tags }) => ({ id, title, status, description, tags })),
-      recentBlog: blogPosts.slice(0, 2)
+      recentBlog: [...blogPosts]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 2)
         .map(({ id, title, category, readTime, excerpt }) => ({ id, title, category, readTime, excerpt })),
       recentNews: newsItems().slice(0, 3),
       graph: researchGraph(),
@@ -118,7 +120,7 @@ export default function Home({
       icon: <FileText size={15} />,
       value: counts.papers,
       label: 'Papers',
-      items: [`${counts.published} published`, `${counts.underReview} in review`],
+      items: [`${counts.publishedOnly} published`, `${counts.acceptedOnly} accepted`, `${counts.underReview} in review`],
     },
     {
       icon: <Layers size={15} />,
@@ -199,51 +201,31 @@ export default function Home({
                   className="font-display font-light text-parchment-100 leading-[1.02] mb-4"
                   style={{ fontSize: 'clamp(2.5rem, 6vw, 4.75rem)' }}
                 >
-                  <m.span
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 0.2 }}
-                    className="block mb-1"
-                  >
+                  <span className="block mb-1">
                     Ali
-                  </m.span>{' '}
-                  <m.span
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 0.3 }}
-                    className="block gold-shimmer"
-                  >
+                  </span>{' '}
+                  <span className="block gold-shimmer">
                     Akarma
-                  </m.span>
+                  </span>
                 </h1>
 
                 {/* Typing animation */}
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                  className="font-display italic text-xl md:text-2xl text-parchment-200 mb-5 min-h-[32px]"
-                >
+                <div className="font-display italic text-xl md:text-2xl text-parchment-200 mb-5 min-h-[32px]">
                   <span className="sr-only">{profile.heroLines[0]}</span>
                   <span aria-hidden="true">
                     <TypewriterLine lines={profile.heroLines} className="text-gold-300" />
                   </span>
-                </m.div>
+                </div>
 
                 {/* Bio */}
-                <m.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                  className="max-w-2xl mb-5"
-                >
+                <div className="max-w-2xl mb-5">
                   <p className="font-body text-parchment-200 text-base sm:text-[17px] leading-[1.75] text-pretty">
                     {profile.bio(counts)}
                   </p>
                   <Link href="/about/" className="text-gold-400 hover:underline inline-flex items-center gap-1 font-mono text-xs tracking-wide mt-3">
                     Read background &rarr;
                   </Link>
-                </m.div>
+                </div>
 
                 {/* CTA buttons */}
                 <m.div

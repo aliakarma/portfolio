@@ -1,5 +1,5 @@
 import { Html, Head, Main, NextScript } from 'next/document'
-import { PROFILE_IMAGE_URL, SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '../data/site'
+import { PROFILE_IMAGE_URL, SITE_NAME, SITE_URL } from '../data/site'
 import { jsonLd } from '../lib/jsonld'
 import { profile } from '../data/profile'
 
@@ -36,26 +36,13 @@ export default function Document() {
                   "@type": "WebSite",
                   "@id": `${SITE_URL}/#website`,
                   "name": SITE_NAME,
-                  "alternateName": SITE_SHORT_NAME,
                   "url": `${SITE_URL}/`,
-                  "publisher": { "@id": `${SITE_URL}/#organization` }
-                },
-                {
-                  "@type": "Organization",
-                  "@id": `${SITE_URL}/#organization`,
-                  "name": SITE_NAME,
-                  "url": `${SITE_URL}/`,
-                  "logo": {
-                    "@type": "ImageObject",
-                    "url": PROFILE_IMAGE_URL
-                  },
-                  "image": PROFILE_IMAGE_URL,
-                  "sameAs": sameAs
+                  "publisher": { "@id": `${SITE_URL}/#person` }
                 },
                 {
                   "@type": "Person",
                   "@id": `${SITE_URL}/#person`,
-                  "name": SITE_NAME,
+                  "name": profile.name,
                   "url": `${SITE_URL}/`,
                   "mainEntityOfPage": `${SITE_URL}/about/`,
                   "email": `mailto:${profile.email}`,
@@ -66,15 +53,26 @@ export default function Document() {
                   "jobTitle": profile.title,
                   "description": profile.summary,
                   "sameAs": sameAs,
-                  "affiliation": {
-                    "@type": "CollegeOrUniversity",
-                    "name": profile.institution,
-                    "address": {
-                      "@type": "PostalAddress",
-                      "addressLocality": "Madinah",
-                      "addressCountry": "SA"
+                  "affiliation": [
+                    {
+                      "@type": "CollegeOrUniversity",
+                      "name": profile.institution,
+                      "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Madinah",
+                        "addressCountry": "SA"
+                      }
+                    },
+                    {
+                      "@type": "CollegeOrUniversity",
+                      "name": "King Fahd University of Petroleum and Minerals (KFUPM)",
+                      "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Dhahran",
+                        "addressCountry": "SA"
+                      }
                     }
-                  },
+                  ],
                   "knowsAbout": profile.researchInterests.map(i => i.label)
                 }
               ]

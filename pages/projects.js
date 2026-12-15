@@ -18,6 +18,17 @@ export async function getStaticProps() {
   return { props: { counts: siteCounts(), projects: resolvedProjects() } }
 }
 
+const PROG_LANGS = new Set(['Python', 'Julia', 'Dart', 'Node.js', 'JavaScript', 'TypeScript', 'TLA+'])
+
+const extractLanguages = (techs = []) => {
+  const langs = new Set()
+  for (const t of techs) {
+    if (PROG_LANGS.has(t)) langs.add(t)
+    else if (t.includes('TLA+')) langs.add('TLA+')
+  }
+  return [...langs]
+}
+
 const projectsJsonLd = (projects) => ({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -25,19 +36,22 @@ const projectsJsonLd = (projects) => ({
   url: `${SITE_URL}/projects/`,
   description: `Open-source research systems by ${profile.name}.`,
   numberOfItems: projects.length,
-  itemListElement: projects.map((p, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    item: {
-      '@type': 'SoftwareSourceCode',
-      name: p.title,
-      description: p.description,
-      programmingLanguage: p.technologies,
-      keywords: p.tags,
-      author: { '@type': 'Person', name: profile.name, url: `${SITE_URL}/` },
-      ...(p.github ? { codeRepository: p.github } : {}),
-    },
-  })),
+  itemListElement: projects.map((p, i) => {
+    const langs = extractLanguages(p.technologies)
+    return {
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'SoftwareSourceCode',
+        name: p.title,
+        description: p.description,
+        ...(langs.length ? { programmingLanguage: langs } : {}),
+        keywords: [...new Set([...(p.tags || []), ...(p.technologies || [])])],
+        author: { '@type': 'Person', name: profile.name, url: `${SITE_URL}/` },
+        ...(p.github ? { codeRepository: p.github } : {}),
+      },
+    }
+  }),
 })
 
 const STATUS_FILTERS = ['All', 'Published', 'Accepted', 'Under Review', 'Research', 'Open Source']
@@ -197,6 +211,13 @@ export default function Projects({ projects }) {
   const hashProject = hashMatch ? projects.find(p => p.id === Number(hashMatch[1])) ?? null : null
   const selected = selectedOverride !== undefined ? selectedOverride : hashProject
 
+  const closeModal = () => {
+    setSelectedOverride(null)
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#project-')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return projects.filter(p => {
@@ -338,7 +359,7 @@ export default function Projects({ projects }) {
 
         <AnimatePresence>
           {selected && (
-            <ProjectModal project={selected} onClose={() => setSelectedOverride(null)} />
+            <ProjectModal project={selected} onClose={closeModal} />
           )}
         </AnimatePresence>
       </PageTransition>

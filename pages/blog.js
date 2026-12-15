@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { m } from 'framer-motion'
 import {
   Clock, ArrowRight, Tag, ChevronDown, ChevronUp,
@@ -22,7 +22,8 @@ export async function getStaticProps() {
   return { props: { counts: siteCounts(), papers: papersByNote() } }
 }
 
-const CATEGORIES = ['All', ...new Set(blogPosts.map(p => p.category))]
+const SORTED_POSTS = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+const CATEGORIES = ['All', ...new Set(SORTED_POSTS.map(p => p.category))]
 
 const BLOG_JSONLD = {
   '@context': 'https://schema.org',
@@ -35,7 +36,7 @@ const BLOG_JSONLD = {
     name: profile.name,
     url: `${SITE_URL}/`,
   },
-  blogPost: blogPosts.map((post) => ({
+  blogPost: SORTED_POSTS.map((post) => ({
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.excerpt,
@@ -58,6 +59,9 @@ export default function Blog({ papers }) {
   const [category, setCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedId, setCopiedId] = useState(null)
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), [])
 
   useEffect(() => {
     const clear = () => setExpandedOverride(undefined)
@@ -86,19 +90,23 @@ export default function Blog({ papers }) {
   const handleCopyNoteLink = async (id) => {
     const url = `${SITE_URL}/blog/#note-${id}`
     if (await copyText(url)) {
+      clearTimeout(copyTimerRef.current)
       setCopiedId(id)
-      setTimeout(() => setCopiedId(null), 1800)
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 1800)
     }
   }
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    return blogPosts.filter(post => {
+    return SORTED_POSTS.filter(post => {
       const catOk = category === 'All' || post.category === category
       const qOk =
         !q ||
         post.title.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
+        (post.summary && post.summary.toLowerCase().includes(q)) ||
+        (post.keyContributions && post.keyContributions.some(c => c.toLowerCase().includes(q))) ||
+        (post.implications && post.implications.toLowerCase().includes(q)) ||
         post.category.toLowerCase().includes(q) ||
         post.tags.some(t => t.toLowerCase().includes(q))
       return catOk && qOk

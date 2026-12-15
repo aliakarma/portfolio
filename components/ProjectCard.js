@@ -11,24 +11,14 @@ const STATUS_COLORS = {
 
 export default function ProjectCard({ project, onClick }) {
   return (
-    <m.div
+    <m.article
       whileHover={{
         y: -5,
         boxShadow: '0 12px 40px rgba(232,169,0,0.08)',
         borderColor: 'rgba(232,169,0,0.3)',
       }}
       transition={{ duration: 0.2 }}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      aria-label={`View details for ${project.title}`}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onClick()
-        }
-      }}
-      className="glass-card p-6 cursor-pointer group relative overflow-hidden h-full flex flex-col"
+      className="glass-card p-6 cursor-pointer group relative overflow-hidden h-full flex flex-col focus-within:border-gold-500/50"
     >
       {/* Hover glow accent */}
       <div
@@ -47,9 +37,16 @@ export default function ProjectCard({ project, onClick }) {
           </span>
         </div>
 
-        {/* Title */}
+        {/* Title — stretched button covers card without nesting interactive elements */}
         <h3 className="font-display text-xl text-parchment-100 mb-2 leading-snug group-hover:text-gold-200 transition-colors">
-          {project.title}
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label={`View details for ${project.title}`}
+            className="text-left hover:text-gold-200 transition-colors after:content-[''] after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            {project.title}
+          </button>
         </h3>
 
         {/* Description */}
@@ -86,7 +83,7 @@ export default function ProjectCard({ project, onClick }) {
 
         {/* Footer */}
         <div className="flex items-center justify-between mt-auto pt-3 border-t border-noir-600/50">
-          <div className="flex gap-3">
+          <div className="flex gap-3 relative z-10">
             {project.github && (
               <a
                 href={project.github}
@@ -117,6 +114,6 @@ export default function ProjectCard({ project, onClick }) {
           </span>
         </div>
       </div>
-    </m.div>
+    </m.article>
   )
 }

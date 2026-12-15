@@ -19,6 +19,9 @@ export default function ThemeToggle() {
   const toggle = () => {
     const next = !isLight()
     document.documentElement.classList.toggle('light', next)
+    document.documentElement.classList.toggle('dark', !next)
+    const tc = document.querySelector('meta[name="theme-color"]')
+    if (tc) tc.setAttribute('content', next ? '#faf7f0' : '#08080f')
     try { localStorage.setItem('theme', next ? 'light' : 'dark') } catch { /* storage blocked */ }
   }
 

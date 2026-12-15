@@ -21,7 +21,7 @@ export default function PublicationCharts({ pubs, activeTag, onTagClick }) {
     const counts = Object.fromEntries(STATUS_ORDER.map(s => [s, pubs.filter(p => p.year === year && p.status === s).length]))
     return { year, counts, total: STATUS_ORDER.reduce((n, s) => n + counts[s], 0) }
   })
-  const maxYear = Math.max(...byYear.map(y => y.total))
+  const maxYear = Math.max(1, ...byYear.map(y => y.total))
 
   const tagCounts = {}
   pubs.forEach(p => p.tags.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1 }))
@@ -30,7 +30,7 @@ export default function PublicationCharts({ pubs, activeTag, onTagClick }) {
 
   const readout = hover
     ? `${hover.year} · ${STATUS_LABELS[hover.status]}: ${byYear.find(y => y.year === hover.year).counts[hover.status]}`
-    : 'Hover a bar for details'
+    : 'Hover or select a bar for details'
 
   return (
     <div className="grid lg:grid-cols-2 gap-5 mb-10">
@@ -50,19 +50,24 @@ export default function PublicationCharts({ pubs, activeTag, onTagClick }) {
           ))}
         </ul>
 
-        <div className="flex items-end justify-around gap-4 border-b border-parchment-300/20 px-2" style={{ height: BAR_AREA_PX + 24 }} aria-hidden="true">
+        <div className="flex items-end justify-around gap-4 border-b border-parchment-300/20 px-2" style={{ height: BAR_AREA_PX + 24 }}>
           {byYear.map(({ year, counts, total }) => {
             const visible = STATUS_ORDER.filter(s => counts[s] > 0)
             return (
               <div key={year} className="flex flex-col items-center gap-1.5 w-14 sm:w-16" onMouseLeave={() => setHover(null)}>
-                <span className="text-xs font-semibold text-parchment-100">{total}</span>
+                <span className="text-xs font-semibold text-parchment-100" aria-hidden="true">{total}</span>
                 {/* column-reverse: first status sits on the baseline; 2px gaps between segments */}
                 <div className="flex flex-col-reverse gap-[2px] w-full" style={{ height: (total / maxYear) * BAR_AREA_PX }}>
                   {visible.map((s, i) => (
-                    <div
+                    <button
                       key={s}
+                      type="button"
                       onMouseEnter={() => setHover({ year, status: s })}
-                      className={`w-full transition-opacity ${hover && hover.year === year && hover.status !== s ? 'opacity-50' : ''} ${i === visible.length - 1 ? 'rounded-t' : ''}`}
+                      onFocus={() => setHover({ year, status: s })}
+                      onBlur={() => setHover(null)}
+                      onClick={() => setHover({ year, status: s })}
+                      aria-label={`${year} ${STATUS_LABELS[s]}: ${counts[s]} paper${counts[s] === 1 ? '' : 's'}`}
+                      className={`w-full border-0 p-0 cursor-pointer transition-opacity ${hover && hover.year === year && hover.status !== s ? 'opacity-50' : ''} ${i === visible.length - 1 ? 'rounded-t' : ''}`}
                       style={{ flexGrow: counts[s], flexBasis: 0, background: STATUS_COLORS[s] }}
                     />
                   ))}
@@ -106,9 +111,9 @@ export default function PublicationCharts({ pubs, activeTag, onTagClick }) {
                   type="button"
                   onClick={() => onTagClick(tag)}
                   aria-pressed={active}
-                  className={`group w-full grid grid-cols-[8.5rem_1fr_2rem] items-center gap-3 py-1 px-1.5 -mx-1.5 rounded-sm text-left transition-colors ${active ? 'bg-gold-500/10' : 'hover:bg-white/[0.03]'}`}
+                  className={`group w-full grid grid-cols-[9.5rem_1fr_2rem] items-center gap-3 py-1 px-1.5 -mx-1.5 rounded-sm text-left transition-colors ${active ? 'bg-gold-500/10' : 'hover:bg-white/[0.03]'}`}
                 >
-                  <span className={`text-sm truncate ${active ? 'text-gold-300 font-semibold' : 'text-parchment-200 group-hover:text-parchment-100'}`}>{tag}</span>
+                  <span title={tag} className={`text-sm truncate ${active ? 'text-gold-300 font-semibold' : 'text-parchment-200 group-hover:text-parchment-100'}`}>{tag}</span>
                   <span className="h-2.5 bg-parchment-300/10 rounded-r overflow-hidden" aria-hidden="true">
                     <span
                       className={`block h-full rounded-r transition-colors ${active ? 'bg-gold-400' : 'bg-gold-500/70 group-hover:bg-gold-400'}`}

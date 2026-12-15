@@ -14,6 +14,7 @@ export default function Navbar() {
   const [imgError, setImgError] = useState(false)
   const [navHeight, setNavHeight] = useState(64)
   const navRef = useRef(null)
+  const menuBtnRef = useRef(null)
   const router = useRouter()
 
   /* Track scroll for backdrop blur */
@@ -31,25 +32,41 @@ export default function Navbar() {
     return () => router.events.off('routeChangeStart', close)
   }, [router.events])
 
-  /* Measure the actual navbar height so the mobile dropdown sits cleanly below it */
+  /* Measure full border-box height (including padding) so the mobile dropdown sits cleanly below */
   useEffect(() => {
-    if (!navRef.current) return
-    const ro = new ResizeObserver(entries => {
-      if (entries[0]) setNavHeight(entries[0].contentRect.height)
-    })
-    ro.observe(navRef.current)
+    const el = navRef.current
+    if (!el) return
+    const measure = () => setNavHeight(Math.round(el.getBoundingClientRect().height))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [scrolled])
 
-  /* Close mobile menu on Escape key */
+  /* Lock background scroll and close mobile menu on Escape, restoring focus */
   useEffect(() => {
     if (!mobileOpen) return
-    const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false) }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+        menuBtnRef.current?.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
   }, [mobileOpen])
 
-  const currentPath = router.pathname.endsWith('/') ? router.pathname : `${router.pathname}/`
+  const currentPath = (router.asPath || router.pathname).split('?')[0].split('#')[0]
+  const normPath = currentPath.endsWith('/') ? currentPath : `${currentPath}/`
+  const isLinkActive = (href) => {
+    const linkPath = href.endsWith('/') ? href : `${href}/`
+    return linkPath === '/' ? normPath === '/' : normPath === linkPath || normPath.startsWith(linkPath)
+  }
 
   return (
     <header>
@@ -97,8 +114,7 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-1">
             <ul className="flex items-center gap-0.5 list-none">
               {navLinks.map((link) => {
-                const linkPath = link.href.endsWith('/') ? link.href : `${link.href}/`
-                const active = currentPath === linkPath || (link.href === '/' && router.pathname === '/')
+                const active = isLinkActive(link.href)
                 return (
                   <li key={link.href}>
                     <Link
@@ -129,6 +145,7 @@ export default function Navbar() {
 
           {/* Mobile & tablet hamburger — min 44px touch target */}
           <button
+            ref={menuBtnRef}
             type="button"
             onClick={() => setMobileOpen(open => !open)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -171,8 +188,7 @@ export default function Navbar() {
             <div className="max-w-4xl mx-auto px-6 py-5">
               <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-1 list-none">
                 {navLinks.map((link) => {
-                  const linkPath = link.href.endsWith('/') ? link.href : `${link.href}/`
-                  const active = currentPath === linkPath || (link.href === '/' && router.pathname === '/')
+                  const active = isLinkActive(link.href)
                   return (
                     <li key={link.href}>
                       <Link

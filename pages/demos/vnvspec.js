@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
-import { m } from 'framer-motion'
 import {
   ArrowLeft, Check, X, AlertTriangle, ExternalLink, Github, FileText, RotateCcw, Zap,
 } from 'lucide-react'
 import Meta from '../../components/Meta'
 import PageTransition from '../../components/PageTransition'
+import { SITE_URL } from '../../data/site'
 import { requirement, modules, allTests, compile } from '../../lib/vnvDemo'
 import { pubHref } from '../../lib/publications'
 import { siteCounts } from '../../lib/content'
@@ -59,6 +59,7 @@ export default function VnvspecDemo({ paperHref }) {
       <Meta
         title="VNVSpec walkthrough: from requirement to verdict"
         description="An interactive walkthrough of VNVSpec: state a requirement, check its quality, decompose it into measurable module requirements, link tests, and compile the evidence into a verdict."
+        image={`${SITE_URL}/og/pages/demos-vnvspec.png`}
       />
       <PageTransition>
         <article className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-16">
@@ -202,11 +203,7 @@ export default function VnvspecDemo({ paperHref }) {
               </ul>
             </div>
 
-            <m.div
-              key={verdict.satisfied ? 'ok' : verdict.moduleVerdicts.map(v => v.failed.join()).join('|')}
-              initial={{ opacity: 0.4, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
+            <div
               className="glass-card p-5 sm:p-6 mt-5"
               aria-live="polite"
             >
@@ -228,7 +225,7 @@ export default function VnvspecDemo({ paperHref }) {
                 This is the difference VNVSpec makes: a reviewer reads one verdict per requirement, traced to the exact tests behind it,
                 instead of a raw list of {verdict.total} pass/fail lines.
               </p>
-            </m.div>
+            </div>
           </Step>
 
           <p className="text-sm text-parchment-300 pl-12 sm:pl-14">

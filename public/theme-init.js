@@ -5,5 +5,10 @@
   inline scripts. Dark is the default; components/ThemeToggle.js writes the key.
 */
 try {
-  if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light')
+  if (localStorage.getItem('theme') === 'light') {
+    document.documentElement.classList.add('light')
+    document.documentElement.classList.remove('dark')
+    var tc = document.querySelector('meta[name="theme-color"]')
+    if (tc) tc.setAttribute('content', '#faf7f0')
+  }
 } catch (e) { /* storage blocked: stay on the default theme */ }

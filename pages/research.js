@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useState, useMemo, useDeferredValue, useEffect } from 'react'
+import { useState, useMemo, useDeferredValue, useEffect, useCallback } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import {
   Filter, BookOpen, ExternalLink, TrendingUp, FileText,
@@ -26,15 +26,18 @@ export async function getStaticProps() {
 
 const normalize = (value) => String(value ?? '').trim().toLowerCase()
 
-const TYPE_FILTERS = ['All', 'first_author', 'conference', 'journal', 'book_chapter']
+const TYPE_FILTERS = ['All', 'selected', 'first_author', 'conference', 'journal', 'book_chapter', 'preprint']
 const STATUS_FILTERS = ['All', 'published', 'accepted', 'under_review']
+const SELECTED_IDS = new Set(profile.selectedPublications.map(s => s.id))
 
 const TYPE_LABELS = {
   All: 'All Types',
+  selected: 'Selected / Flagship',
   first_author: 'First Author Papers',
   conference: 'Conference',
   journal: 'Journal',
   book_chapter: 'Book Chapter',
+  preprint: 'Preprint',
 }
 
 const STATUS_LABELS = {
@@ -110,13 +113,13 @@ export default function Research({ counts: siteTotals, noteIds }) {
   const tagFilter = tagOverride !== undefined ? tagOverride : urlTag
   const showTags = tagsExpanded !== undefined ? tagsExpanded : Boolean(tagFilter)
 
-  const syncQuery = (next) => {
+  const syncQuery = useCallback((next) => {
     const q = {}
     if (next.status && next.status !== 'All') q.status = next.status
     if (next.type && next.type !== 'All') q.type = next.type
     if (next.tag) q.tag = next.tag
     router.replace({ pathname: '/research/', query: q }, undefined, { shallow: true })
-  }
+  }, [router])
 
   const selectStatus = (s) => {
     setStatusOverride(s)
@@ -126,12 +129,12 @@ export default function Research({ counts: siteTotals, noteIds }) {
     setTypeOverride(t)
     syncQuery({ status: statusFilter, type: t, tag: tagFilter })
   }
-  const selectTag = (tag) => {
+  const selectTag = useCallback((tag) => {
     const next = tag === tagFilter ? null : tag
     setTagOverride(next)
     if (next) setTagsExpanded(true)
     syncQuery({ status: statusFilter, type: typeFilter, tag: next })
-  }
+  }, [tagFilter, statusFilter, typeFilter, syncQuery])
   const clearAll = () => {
     setStatusOverride('All')
     setTypeOverride('All')
@@ -168,9 +171,11 @@ export default function Research({ counts: siteTotals, noteIds }) {
         const t =
           tFilter === 'All'
             ? true
-            : tFilter === 'first_author'
-              ? isFirstAuthor(p)
-              : normalize(p.type) === normalize(tFilter)
+            : tFilter === 'selected'
+              ? SELECTED_IDS.has(p.id)
+              : tFilter === 'first_author'
+                ? isFirstAuthor(p)
+                : normalize(p.type) === normalize(tFilter)
         const g = !gFilter || p.tags.some(tag => normalize(tag) === normalize(gFilter))
         const q =
           !needle ||
@@ -220,8 +225,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
         />
       ))}
     </div>
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [filtered, noteIds, tagFilter])
+  ), [filtered, noteIds, tagFilter, selectTag])
 
   return (
     <>
@@ -270,7 +274,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
                   { icon: <FileText size={16} />, value: counts.published, label: 'Published', bg: 'bg-emerald-900/20 border-emerald-600/20' },
                   { icon: <TrendingUp size={16} />, value: counts.accepted, label: 'Accepted', bg: 'bg-sky-900/20 border-sky-600/20' },
                   { icon: <Layers size={16} />, value: counts.review, label: 'Under Review', bg: 'bg-amber-900/20 border-amber-600/20' },
-                  { icon: <BookOpen size={16} />, value: counts.total, label: 'Total', bg: 'bg-gold-900/20 border-gold-600/20' },
+                  { icon: <BookOpen size={16} />, value: counts.total, label: 'Total', bg: 'bg-gold-500/10 border-gold-500/25' },
                 ].map(metric => (
                   <div key={metric.label} className={`glass-card border p-3 sm:p-4 flex items-center gap-2 sm:gap-3 ${metric.bg}`}>
                     <div className="text-gold-400 flex-shrink-0" aria-hidden="true">{metric.icon}</div>

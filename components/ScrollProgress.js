@@ -28,6 +28,7 @@ export default function ScrollProgress() {
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })}
         aria-label="Back to top"
+        aria-hidden={!showTop}
         tabIndex={showTop ? 0 : -1}
         className={`fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center glass-card border-gold-500/30 text-gold-400 hover:text-gold-300 transition-all duration-300 ${showTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >

@@ -56,6 +56,8 @@ export default function ParticleField() {
       const steps = last ? Math.min((now - last) / (1000 / 60), 4) : 1
       last = now
 
+      const isLight = document.documentElement.classList.contains('light')
+      const rgb = isLight ? '150, 104, 0' : '232, 169, 0'
       ctx.clearRect(0, 0, W, H)
       stars.forEach((s) => {
         s.y     -= s.speed * steps
@@ -69,16 +71,25 @@ export default function ParticleField() {
 
         ctx.beginPath()
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(232, 169, 0, ${s.alpha})`
+        ctx.fillStyle = `rgba(${rgb}, ${s.alpha})`
         ctx.fill()
       })
     }
 
+    let started = false
+    const startLoop = () => {
+      if (started || document.hidden) return
+      started = true
+      cancelAnimationFrame(animId)
+      animId = requestAnimationFrame(draw)
+    }
+
     /* Start only once the page is idle, so the decorative loop never competes
        with first paint and hydration (Lighthouse counted it in blocking time). */
-    const startIdle = window.requestIdleCallback
-      ? window.requestIdleCallback(() => { animId = requestAnimationFrame(draw) }, { timeout: 2000 })
-      : window.setTimeout(() => { animId = requestAnimationFrame(draw) }, 2000)
+    const usesIdle = typeof window.requestIdleCallback === 'function'
+    const startHandle = usesIdle
+      ? window.requestIdleCallback(startLoop, { timeout: 2000 })
+      : window.setTimeout(startLoop, 2000)
 
     /*
       Performance Fix: debounced resize handler prevents rapid canvas resets
@@ -102,17 +113,20 @@ export default function ParticleField() {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         cancelAnimationFrame(animId)
-      } else {
+      } else if (started) {
         last = 0
+        cancelAnimationFrame(animId)
         animId = requestAnimationFrame(draw)
+      } else {
+        startLoop()
       }
     }
 
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(startIdle)
-      clearTimeout(startIdle)
+      if (usesIdle) window.cancelIdleCallback(startHandle)
+      else clearTimeout(startHandle)
       cancelAnimationFrame(animId)
       clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
