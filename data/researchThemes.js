@@ -30,7 +30,7 @@ export const researchThemes = [
 ]
 
 export const groupColors = {
-  direction: '#e8a900',
-  method:    '#7dd3fc',
-  domain:    '#86efac',
+  direction: 'var(--graph-direction)',
+  method:    'var(--graph-method)',
+  domain:    'var(--graph-domain)',
 }

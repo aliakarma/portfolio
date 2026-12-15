@@ -11,7 +11,7 @@ export const newsEvents = [
   {
     id: 'icieict-2026-upcoming',
     date: 'December 2, 2026',
-    title: 'arXiv preprint released (2612.00106) ahead of upcoming ICIEICT 2026 presentation in Athens, Greece (Dec 4–7) on secure edge–cloud watchlist identification',
+    title: 'arXiv preprint released (2612.00106) for ICIEICT 2026 (Athens, Greece, Dec 4–7) on secure edge–cloud watchlist identification',
     venue: 'ICIEICT 2026 · Greece',
     publicationId: 111,
   },

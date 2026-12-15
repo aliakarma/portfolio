@@ -82,7 +82,6 @@ I work on this from three directions. Verification and validation: turning high-
   ],
 
   // "Research Statement" on the About page (linked from the homepage).
-  // DRAFT built from the existing vision text and papers: edit it into your own words.
   // `papers` are publication ids shown as evidence under each question.
   researchStatement: {
     intro: "Agentic AI systems now plan, call tools, and act on real infrastructure with little human review. My research asks what evidence we should require before trusting such a system, and how to keep that trust once it is deployed. So far I have approached this from three directions: making requirements machine-checkable and traceable to tests, measuring how agentic and federated systems can be attacked, and building human authorization into the agent's control loop rather than adding it afterwards.",
@@ -158,7 +157,7 @@ I work on this from three directions. Verification and validation: turning high-
       period: "2023 – 2027",
       details: [
         "Merit-based fully funded scholarship (Competitive selection)",
-        "Current Cumulative GPA: 4.31 / 5.00",
+        "Current Cumulative GPA: 4.33 / 5.00",
         "Undergraduate researcher in agentic AI, AI verification and validation, and secure AI",
       ],
       thesisInterest: "Verification and governance of multi-agent AI systems under adversarial conditions.",
@@ -173,7 +172,7 @@ I work on this from three directions. Verification and validation: turning high-
       period: "Jun 2026 – Present",
       bullets: [
         "Developing and evaluating HiVA, a value-aware hierarchical multi-agent RL system for wildfire suppression using Cell2Fire, with robustness testing across 16 distribution-shift conditions, including California↔Saudi transfer, rotated wind, ignition, and asset-layout changes.",
-        "Contributing to the agentic extension of VNVspec, a machine-readable AI V&V framework, by developing typed governance controls for prompt security, tool authorization, memory leakage, human oversight, and multi-agent coordination.",
+        "Contributing to the agentic extension of VNVSpec, a machine-readable AI V&V framework, by developing typed governance controls for prompt security, tool authorization, memory leakage, human oversight, and multi-agent coordination.",
       ],
     },
     {
@@ -228,22 +227,25 @@ I work on this from three directions. Verification and validation: turning high-
       description: "Recognized for presented research contributions at the International Conference on Business and Digital Technology (Bahrain).",
     },
     {
+      title: "Merit-Based Fully Funded Bachelor's Scholarship",
+      issuer: "Islamic University of Madinah",
+      year: 2023,
+      description: "Awarded for exceptional academic performance and potential in computer science and information technology.",
+    },
+  ],
+
+  certifications: [
+    {
       title: "Mindware: Critical Thinking",
       issuer: "University of Michigan (Coursera)",
       year: 2024,
-      description: "Advanced certification in cognitive biases, statistical reasoning, and scientific methodology.",
+      description: "Training in cognitive biases, statistical reasoning, and scientific methodology.",
     },
     {
       title: "Computational Thinking",
       issuer: "University of Michigan (Coursera)",
       year: 2024,
-      description: "Formal training in algorithmic problem-solving and abstraction techniques.",
-    },
-    {
-      title: "Merit-Based Fully Funded Bachelor's Scholarship",
-      issuer: "Islamic University of Madinah",
-      year: 2023,
-      description: "Awarded for exceptional academic performance and potential in computer science and information technology.",
+      description: "Training in algorithmic problem-solving and abstraction techniques.",
     },
   ],
 
