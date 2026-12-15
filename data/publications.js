@@ -646,6 +646,7 @@ DOI = {10.3390/polym18212773}
     id: 108,
     title: "Federated Explanations Are a Meta-Analysis: Separating Signal from Noise in Client Disagreement",
     authorsStr: "Adeel Ahmad, Ali Akarma, Mansur Arief",
+    coFirstAuthor: true, // listed first-two; Adeel Ahmad and Ali Akarma contributed equally (co-first authors)
     venue: "AAAI Conference on Artificial Intelligence (AAAI 2027)",
     venueShort: "AAAI 2027",
     type: "conference",
