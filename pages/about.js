@@ -139,7 +139,7 @@ export default function About({ counts, statementPapers, fundedPapers }) {
                           { icon: <GraduationCap size={14} />, text: profile.institution },
                           { icon: <BookOpen      size={14} />, text: 'Google Scholar', href: profile.scholar },
                           ...(profile.orcid ? [{ icon: <Link2 size={14} />, text: 'ORCID', href: profile.orcid }] : []),
-                          { icon: <Microscope    size={14} />, text: `${counts.published} Publications · ${counts.underReview} Under Review` },
+                          { icon: <Microscope    size={14} />, text: `${counts.published} Publications · ${counts.underReview} Under Review${counts.planned ? ` · ${counts.planned} Planned` : ''}` },
                         ].map((item, i) => (
                           <div key={i} className="flex items-start gap-3 text-parchment-300">
                             <div className="text-gold-400 flex-shrink-0 mt-0.5" aria-hidden="true">{item.icon}</div>

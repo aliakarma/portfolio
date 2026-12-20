@@ -54,7 +54,7 @@ const firstSentences = (text, max = 300) => {
 /* Google Scholar inclusion tags (https://scholar.google.com/intl/en/scholar/inclusion.html).
    Only for peer-reviewed or accepted work: manuscripts under review are not indexed as publications. */
 function ScholarMeta({ pub, url }) {
-  if (pub.status === 'under_review') return null
+  if (pub.status === 'under_review' || pub.status === 'planned') return null
   const iso = toIsoDate(pub.date)
   const venueKey = pub.type === 'journal' ? 'citation_journal_title'
     : pub.type === 'book_chapter' ? 'citation_inbook_title'
@@ -77,7 +77,7 @@ export default function PaperPage({ pub, slug, noteId, related }) {
   const [showCite, setShowCite] = useState(false)
   const url = `${SITE_URL}/research/${slug}/`
 
-  const article = pub.status !== 'under_review' ? {
+  const article = pub.status !== 'under_review' && pub.status !== 'planned' ? {
     '@context': 'https://schema.org',
     '@type': 'ScholarlyArticle',
     headline: pub.title,

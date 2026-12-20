@@ -26,8 +26,8 @@ test('paperEyebrow avoids duplicating a year already in venueShort', () => {
     'RESEARCH PAPER · ACCEPTED · AAAI 2027',
   )
   assert.equal(
-    paperEyebrow({ venueShort: 'ICLR 2027', year: 2027 }, 'Under review'),
-    'RESEARCH PAPER · UNDER REVIEW · ICLR 2027',
+    paperEyebrow({ venueShort: 'ICML 2027', year: 2027 }, 'Planned'),
+    'RESEARCH PAPER · PLANNED · ICML 2027',
   )
   assert.equal(
     paperEyebrow({ venueShort: 'ICISC 2026', year: 2026 }, 'Accepted'),

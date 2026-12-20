@@ -120,7 +120,12 @@ export default function Home({
       icon: <FileText size={15} />,
       value: counts.papers,
       label: 'Papers',
-      items: [`${counts.publishedOnly} published`, `${counts.acceptedOnly} accepted`, `${counts.underReview} in review`],
+      items: [
+        `${counts.publishedOnly} published`,
+        `${counts.acceptedOnly} accepted`,
+        `${counts.underReview} in review`,
+        ...(counts.planned ? [`${counts.planned} planned`] : []),
+      ],
     },
     {
       icon: <Layers size={15} />,

@@ -61,7 +61,9 @@ const allDates = [
 ].filter(Boolean).sort()
 
 const lastmod = allDates.at(-1) || new Date().toISOString().slice(0, 10)
-const EXCLUDED_REVIEW_VENUES_RE = /\b(AAAI|ICLR|AAMAS)\b/i
+const EXCLUDED_REVIEW_VENUES_RE = /\b(AAAI|ICLR|ICML|AAMAS)\b/i
+const underReviewCount = underReviewPublications.filter(p => p.status === 'under_review').length
+const plannedCount = underReviewPublications.filter(p => p.status === 'planned').length
 
 const routes = [
   ...PAGES.map(p => ({
@@ -72,7 +74,7 @@ const routes = [
   })),
   { path: '/demos/vnvspec/', lastmod, changefreq: 'monthly', priority: '0.80' },
   ...[...publications, ...underReviewPublications]
-    .filter(p => !(p.status === 'under_review' && (p.hideFromNews || EXCLUDED_REVIEW_VENUES_RE.test(`${p.venue || ''} ${p.venueShort || ''}`))))
+    .filter(p => !(p.status === 'planned' || (p.status === 'under_review' && (p.hideFromNews || EXCLUDED_REVIEW_VENUES_RE.test(`${p.venue || ''} ${p.venueShort || ''}`)))))
     .map(p => ({
       path: `/research/${paperSlug(p)}/`,
       lastmod: toIsoDate(p.date) || lastmod,
@@ -106,7 +108,7 @@ ${profile.name} is an ${profile.title} at the ${profile.institution} and Researc
 
 - **Home**: [${SITE_URL}/](${SITE_URL}/) — Research vision, core thesis, live Scholar metrics (${scholarData.citations} citations, h-index ${scholarData.hIndex}), and interactive research knowledge graph.
 - **About**: [${SITE_URL}/about/](${SITE_URL}/about/) — Academic biography, education (${profile.degree}), research experience at KFUPM and Islamic University of Madinah, KSCDR funding, technical skills, and awards.
-- **Research Archive**: [${SITE_URL}/research/](${SITE_URL}/research/) — Archive of ${publications.length} peer-reviewed/accepted publications and ${underReviewPublications.length} manuscripts under review across ${confirmedVenues}, with abstracts, DOIs, BibTeX, code, datasets, and PDFs.
+- **Research Archive**: [${SITE_URL}/research/](${SITE_URL}/research/) — Archive of ${publications.length} peer-reviewed/accepted publications, ${underReviewCount} manuscripts under review${plannedCount ? `, and ${plannedCount} planned` : ''} across ${confirmedVenues}, with abstracts, DOIs, BibTeX, code, datasets, and PDFs.
 - **Research Systems & Projects**: [${SITE_URL}/projects/](${SITE_URL}/projects/) — ${projects.length} open-source research systems implementing verifiable agentic AI, runtime assurance, zero-trust authorization, and federated learning defenses.
 - **Research Notes**: [${SITE_URL}/blog/](${SITE_URL}/blog/) — ${blogPosts.length} plain-language research summaries covering key contributions, practical implications, and graphical abstracts.
 - **VNVSpec Walkthrough**: [${SITE_URL}/demos/vnvspec/](${SITE_URL}/demos/vnvspec/) — Interactive walkthrough showing requirement quality checks, module decomposition, and traceable test-to-verdict compilation.
@@ -122,4 +124,4 @@ ${profile.name} is an ${profile.title} at the ${profile.institution} and Researc
 `
 
 fs.writeFileSync(path.join(ROOT, 'public', 'llms.txt'), llmsTxt)
-console.log(`llms.txt written (${publications.length} pubs, ${underReviewPublications.length} under review, ${projects.length} projects, ${blogPosts.length} notes)`)
+console.log(`llms.txt written (${publications.length} pubs, ${underReviewCount} under review, ${plannedCount} planned, ${projects.length} projects, ${blogPosts.length} notes)`)

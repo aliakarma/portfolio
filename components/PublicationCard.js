@@ -17,6 +17,7 @@ export const STATUS_STYLES = {
   published: 'bg-emerald-900/40 text-emerald-300 border-emerald-600/30',
   accepted: 'bg-sky-900/40 text-sky-300 border-sky-600/30',
   under_review: 'bg-amber-900/40 text-amber-300 border-amber-600/30',
+  planned: 'bg-violet-900/40 text-violet-300 border-violet-600/30',
 }
 
 /* ─── Cite Modal: APA / IEEE / BibTeX ─── */

@@ -5,7 +5,7 @@ import { useState, useMemo, useDeferredValue, useEffect, useCallback } from 'rea
 import { m, AnimatePresence } from 'framer-motion'
 import {
   Filter, BookOpen, ExternalLink, TrendingUp, FileText,
-  Layers, ChevronDown, ChevronUp, Search, X
+  Layers, ChevronDown, ChevronUp, Search, X, Calendar
 } from 'lucide-react'
 import Meta from '../components/Meta'
 import PageTransition from '../components/PageTransition'
@@ -27,7 +27,7 @@ export async function getStaticProps() {
 const normalize = (value) => String(value ?? '').trim().toLowerCase()
 
 const TYPE_FILTERS = ['All', 'selected', 'first_author', 'conference', 'journal', 'book_chapter', 'preprint']
-const STATUS_FILTERS = ['All', 'published', 'accepted', 'under_review']
+const STATUS_FILTERS = ['All', 'published', 'accepted', 'under_review', 'planned']
 const SELECTED_IDS = new Set(profile.selectedPublications.map(s => s.id))
 
 const TYPE_LABELS = {
@@ -45,6 +45,7 @@ const STATUS_LABELS = {
   published: 'Published',
   accepted: 'Accepted',
   under_review: 'Under Review',
+  planned: 'Planned',
 }
 
 const firstSentence = (text) => {
@@ -157,7 +158,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
     const sourceList =
       sFilter === 'All'
         ? allPublications
-        : sFilter === 'under_review'
+        : sFilter === 'under_review' || sFilter === 'planned'
           ? underReviewPublications
           : publications
 
@@ -166,7 +167,6 @@ export default function Research({ counts: siteTotals, noteIds }) {
         const pStatus = normalize(p.status)
         const s =
           sFilter === 'All' ||
-          sFilter === 'under_review' ||
           pStatus === normalize(sFilter)
         const t =
           tFilter === 'All'
@@ -188,27 +188,29 @@ export default function Research({ counts: siteTotals, noteIds }) {
         return s && t && g && q
       })
       .sort((a, b) => {
-        const aIsReview = normalize(a.status) === 'under_review'
-        const bIsReview = normalize(b.status) === 'under_review'
-        if (aIsReview && !bIsReview) return 1
-        if (!aIsReview && bIsReview) return -1
+        const rank = (p) => (normalize(p.status) === 'planned' ? 2 : normalize(p.status) === 'under_review' ? 1 : 0)
+        const diff = rank(a) - rank(b)
+        if (diff !== 0) return diff
         return byNewest(a, b)
       })
   }, [deferredStatus, deferredType, deferredTag, deferredSearch])
+
+  const counts = {
+    published: publications.filter(p => p.status === 'published').length,
+    accepted: publications.filter(p => p.status === 'accepted').length,
+    review: underReviewPublications.filter(p => p.status === 'under_review').length,
+    planned: underReviewPublications.filter(p => p.status === 'planned').length,
+    total: allPublications.length,
+  }
 
   const sourceTotal =
     deferredStatus === 'All'
       ? allPublications.length
       : deferredStatus === 'under_review'
-        ? underReviewPublications.length
-        : publications.length
-
-  const counts = {
-    published: publications.filter(p => p.status === 'published').length,
-    accepted: publications.filter(p => p.status === 'accepted').length,
-    review: underReviewPublications.length,
-    total: allPublications.length,
-  }
+        ? counts.review
+        : deferredStatus === 'planned'
+          ? counts.planned
+          : publications.length
 
   const hasActiveFilters = statusFilter !== 'All' || typeFilter !== 'All' || Boolean(tagFilter) || Boolean(searchQuery)
 
@@ -231,7 +233,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
     <>
       <Meta
         title="Research Archive"
-        description={`${siteTotals.published} peer-reviewed publications and ${siteTotals.underReview} manuscripts under review by ${profile.name} on agentic AI, trustworthy AI, AI verification and validation, and secure AI.`}
+        description={`${siteTotals.published} peer-reviewed publications, ${siteTotals.underReview} manuscripts under review${siteTotals.planned ? `, and ${siteTotals.planned} planned` : ''} by ${profile.name} on agentic AI, trustworthy AI, AI verification and validation, and secure AI.`}
       />
       <Head>
         <script
@@ -258,7 +260,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
                   Research <span className="gold-text italic">Archive</span>
                 </h1>
                 <p className="font-body text-parchment-300 max-w-2xl mb-8">
-                  {siteTotals.published} peer-reviewed publications and {siteTotals.underReview} manuscripts under review on agentic AI,
+                  {siteTotals.published} peer-reviewed publications, {siteTotals.underReview} manuscripts under review{siteTotals.planned ? `, and ${siteTotals.planned} planned` : ''} on agentic AI,
                   trustworthy AI, AI verification and validation, and secure AI. Search or filter by status, type, or topic. Most papers
                   also have a plain-language{' '}
                   <Link href="/blog/" className="text-gold-400 underline underline-offset-2 decoration-gold-500/50 hover:decoration-gold-400">research note</Link>.
@@ -269,11 +271,12 @@ export default function Research({ counts: siteTotals, noteIds }) {
 
             {/* STATS */}
             <SectionReveal>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 mb-10">
                 {[
                   { icon: <FileText size={16} />, value: counts.published, label: 'Published', bg: 'bg-emerald-900/20 border-emerald-600/20' },
                   { icon: <TrendingUp size={16} />, value: counts.accepted, label: 'Accepted', bg: 'bg-sky-900/20 border-sky-600/20' },
                   { icon: <Layers size={16} />, value: counts.review, label: 'Under Review', bg: 'bg-amber-900/20 border-amber-600/20' },
+                  { icon: <Calendar size={16} />, value: counts.planned, label: 'Planned', bg: 'bg-violet-900/20 border-violet-600/20' },
                   { icon: <BookOpen size={16} />, value: counts.total, label: 'Total', bg: 'bg-gold-500/10 border-gold-500/25' },
                 ].map(metric => (
                   <div key={metric.label} className={`glass-card border p-3 sm:p-4 flex items-center gap-2 sm:gap-3 ${metric.bg}`}>
@@ -465,7 +468,7 @@ export default function Research({ counts: siteTotals, noteIds }) {
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
               <h2 className="font-display text-2xl text-parchment-100">Publications</h2>
               <p className="font-mono text-xs text-parchment-300" aria-live="polite" aria-atomic="true">
-                Showing <span className="text-gold-400 font-semibold">{filtered.length}</span> of {sourceTotal} {deferredStatus === 'under_review' ? 'manuscripts' : 'publications'}
+                Showing <span className="text-gold-400 font-semibold">{filtered.length}</span> of {sourceTotal} {deferredStatus === 'under_review' || deferredStatus === 'planned' ? 'manuscripts' : 'publications'}
               </p>
             </div>
 

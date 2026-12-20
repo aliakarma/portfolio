@@ -6,12 +6,12 @@ export const underReviewPublications = [
     id: 109,
     title: "When the Safety Signal Lies: Corrupted Cost Feedback in Constrained Multi-Agent RL",
     authorsStr: "Ali Akarma, Adeel Ahmad, Mansur Arief",
-    venue: "International Conference on Learning Representations (ICLR 2027)",
-    venueShort: "ICLR 2027",
+    venue: "International Conference on Machine Learning (ICML 2027)",
+    venueShort: "ICML 2027",
     type: "conference",
-    date: "November 15, 2026",
+    date: "December 20, 2026",
     year: 2027,
-    status: "under_review",
+    status: "planned",
     tags: ["Agentic AI", "Reinforcement Learning", "AI Safety", "Secure AI", "Trustworthy AI", "Safe Autonomy"],
     doi: null,
     pdf: null,
@@ -23,9 +23,9 @@ export const underReviewPublications = [
     bibtex: `@inproceedings{akarma2027when,
   title     = {When the Safety Signal Lies: Corrupted Cost Feedback in Constrained Multi-Agent RL},
   author    = {Akarma, Ali and Ahmad, Adeel and Arief, Mansur},
-  booktitle = {Proceedings of the International Conference on Learning Representations (ICLR 2027)},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML 2027)},
   year      = {2027},
-  note      = {Under review at the International Conference on Learning Representations (ICLR 2027)}
+  note      = {Planned submission to the International Conference on Machine Learning (ICML 2027)}
 }`,
   },
 

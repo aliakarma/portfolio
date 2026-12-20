@@ -69,7 +69,7 @@ function frame(inner, avatar) {
 }
 
 function paperEyebrow(p, statusLabel) {
-  // Venue names like "ICLR 2027" already carry the year.
+  // Venue names like "ICML 2027" already carry the year.
   const year = /\b\d{4}\b/.test(p.venueShort) ? '' : ` · ${p.year}`
   return `RESEARCH PAPER · ${statusLabel} · ${p.venueShort}${year}`.toUpperCase()
 }
@@ -108,7 +108,7 @@ async function main() {
   const { publications } = loadDataExports('data/publications.js')
   const { underReviewPublications } = loadDataExports('data/underReview.js')
   const { paperSlug } = loadDataExports('lib/slug.js')
-  const STATUS = { published: 'Published', accepted: 'Accepted', under_review: 'Under review' }
+  const STATUS = { published: 'Published', accepted: 'Accepted', under_review: 'Under review', planned: 'Planned' }
 
   const avatarPath = path.join(ROOT, 'public', 'profile-384.png')
   const avatar = fs.existsSync(avatarPath) ? `data:image/png;base64,${fs.readFileSync(avatarPath).toString('base64')}` : null

@@ -7,9 +7,9 @@ import { STATUS_LABELS } from '../lib/publications'
     checker on the #16162a card surface: lightness, chroma, CVD, contrast all pass)
   - papers per theme, one series; each bar filters the list below.
 */
-const STATUS_ORDER = ['published', 'accepted', 'under_review']
+const STATUS_ORDER = ['published', 'accepted', 'under_review', 'planned']
 // Per-theme values live in styles/globals.css (--chart-*); both sets pass the dataviz palette checker.
-const STATUS_COLORS = { published: 'var(--chart-published)', accepted: 'var(--chart-accepted)', under_review: 'var(--chart-review)' }
+const STATUS_COLORS = { published: 'var(--chart-published)', accepted: 'var(--chart-accepted)', under_review: 'var(--chart-review)', planned: 'var(--chart-planned)' }
 const TOP_THEMES = 8
 const BAR_AREA_PX = 220
 
