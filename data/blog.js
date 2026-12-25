@@ -2,6 +2,26 @@
 
 export const blogPosts = [
   {
+    id: 35,
+    title: "From Explainable Predictions to Explainable Agents: A Review of XAI Across Safety-Critical Domains",
+    date: "2026-12-25",
+    category: "Agentic AI & Governance",
+    readTime: "3 min",
+    excerpt: "Most explainable AI (XAI) evidence evaluates isolated predictions rather than multi-step autonomous execution. Published in MDPI Information (Vol. 18, Issue 1, Article 11), this narrative review examines healthcare, finance, cybersecurity, robotics, and agentic systems—proposing trace fidelity as an eighth evaluation dimension with structural traceability and causal action attribution.",
+    summary: "Supervisors of autonomous AI agents need to know which inputs influenced an action and when to intervene, yet most evidence on explainable AI (XAI) still focuses on individual predictions rather than multi-step execution. Published in MDPI Information (2027, 18(1), 11; published online December 25, 2026) in the Special Issue \"Next-Generation Autonomous AI Agents: Trust, Safety, and Adaptive Intelligence,\" this 57-page narrative review uses a documented search to assess how far prediction-level XAI evidence covers healthcare, finance, cybersecurity, robotics, and the autonomous agents operating across those domains. It classifies prediction-level methods by stage and model dependence, separating them from generated reasoning traces, runtime provenance records, and accountability mechanisms. Across the cited domains, three concerns recur: plausible but unfaithful explanations, adversarial manipulation or leakage through explanations, and recourse failures from correlational attribution. Transferring these risks to agents remains unevenly evidenced: standalone language models sometimes omit influential cues from stated reasoning while agent benchmarks show injected instructions altering actions, leaving causal recourse in agent workflows untested in the cited studies. To evaluate agents directly, the review proposes trace fidelity as an eighth evaluation dimension backed by two core checks—structural traceability and causal action attribution—alongside a mapping of explanation artifacts to seven oversight decisions, operational constraints from synchronous latency and data-protection retention rules, and ten research priorities. Both the framework and oversight mapping synthesize published evidence and require empirical validation.",
+    keyContributions: [
+      "Separates explanation artifacts across the agent stack: Classifies prediction-level XAI methods by stage and model dependence while distinguishing them from generated reasoning traces, runtime provenance records, and accountability mechanisms",
+      "Cross-domain risk synthesis & transfer gaps: Documents three recurring risks across healthcare, finance, cybersecurity, and robotics—plausible but unfaithful explanations, adversarial manipulation or leakage through explanations, and recourse failures from correlational attribution—and highlights uneven evidence for how they transfer to multi-step agents (with causal recourse in agent workflows untested in the cited studies)",
+      "Trace fidelity as an eighth evaluation dimension: Introduces two core checks—structural traceability (verifying whether runtime logs link each executed action to an approved plan step and recorded inputs) and causal action attribution (comparing next-action probabilities under input ablation and unchanged replay)",
+      "Oversight mapping & deployment constraints: Maps explanation artifacts to seven oversight decisions while identifying synchronous latency costs and data-protection constraints on retention",
+      "Research agenda: Sets out ten research priorities, explicitly noting that both the trace-fidelity framework and the oversight mapping synthesize published evidence and require empirical validation",
+    ],
+    implications: "Clarifies that evaluating autonomous AI agents cannot rely on static prediction-level attributions or plausible-sounding reasoning traces alone. Operational oversight requires pairing verifiable runtime provenance with causal action checks—while accounting for real-time latency, privacy retention limits, and the empirical validation still needed before treating trace fidelity as a settled standard.",
+    tags: ["Agentic AI", "Trustworthy AI", "AI Safety", "AI Governance", "Secure AI", "Healthcare AI", "Finance", "Cybersecurity", "Robotics"],
+    publicationId: 114,
+    graphicalAbstract: null,
+  },
+  {
     id: 32,
     title: "Orchestration-Level Prompt-Injection Defense for Multi-Agent LLM Systems",
     date: "2026-12-04",
